@@ -44,6 +44,12 @@ export class Ledger {
   }
   get(id: string) { return this.load().find(r=>r.jobId===id); }
   pending() { return this.load().find(r=>!terminal(r)); }
+  // Queue completion is not proof of output. Recover active jobs first, then
+  // the newest completed job that still needs an adult to observe the label.
+  recovery() {
+    const rows = this.load();
+    return rows.find(r=>!terminal(r)) ?? rows.slice().reverse().find(r=>r.state==="queue_completed");
+  }
   private change(fn: (rows: Ticket[])=>Ticket) {
     const lock = join(this.dir,"print-ledger.lock");
     try { mkdirSync(lock,{mode:0o700}); } catch { throw new PrintFault("ledger_locked"); }

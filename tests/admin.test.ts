@@ -11,7 +11,14 @@ const origin = "http://localhost";
 function setup(initial: string | undefined) {
   let time = 0, current = initial;
   const app = new Hono();
-  app.route("/api/admin", createAdminRoutes(() => current, () => time));
+  const router = createAdminRoutes(() => current, () => time);
+  router.get("/guard", async c => {
+    const valid = c.get("adultSessionValid");
+    time += 300001;
+    await Promise.resolve();
+    return c.json({valid:valid()});
+  });
+  app.route("/api/admin", router);
   const send = (path: string, method: string, data?: string, cookie = "", site = origin) =>
     app.request(`${origin}/api/admin/${path}`, { method, body: data,
       headers: { origin: site, cookie, "content-type": "text/plain", "x-stickerbox-admin": "1" } });
@@ -39,6 +46,15 @@ describe("adult sessions", () => {
       expect((await send("session", "GET", undefined, cookie)).status).toBe(401);
     });
   }
+  it("revokes an already accepted asynchronous request guard after expiry", async () => {
+    const {send} = setup(record);
+    const login = await send("login","POST",pin);
+    const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0];
+    const result = await send("guard","GET",undefined,cookie);
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual({valid:false});
+    expect((await send("session","GET",undefined,cookie)).status).toBe(401);
+  });
   it("throttles failed attempts independently of client identity", async () => {
     const { send, advance } = setup(record);
     for (let i = 0; i < 5; i++) expect((await send("login", "POST", "0".repeat(8))).status).toBe(401);

@@ -31,8 +31,8 @@ describe("adult-only CUPS jobs (injected spooler; no CUPS commands)",()=>{
     const {service,lookup,cups}=setup();
     const r=createPrinterRoutes(lookup,service);
     expect((await r.request(`/jobs/${id}/preview`)).status).toBe(403);
-    const app = new Hono<{Variables:{adultAuthorized:boolean}}>();
-    app.use("*",async(c,next)=>{c.set("adultAuthorized",true);await next();});
+    const app = new Hono<{Variables:{adultAuthorized:boolean;adultSessionValid:()=>boolean}}>();
+    app.use("*",async(c,next)=>{c.set("adultAuthorized",true);c.set("adultSessionValid",()=>true);await next();});
     app.route("/printer",createPrinterRoutes(()=>undefined,service));
     expect((await app.request(`/printer/jobs/${id}/preview?fixture=cat`)).status).toBe(409);
     expect(cups.submit).not.toHaveBeenCalled();
@@ -89,6 +89,27 @@ describe("adult-only CUPS jobs (injected spooler; no CUPS commands)",()=>{
     cups.inspect.mockResolvedValue("cancelled");
     expect((await service.status(id)).state).toBe("cancelled");
     await expect(service.confirmOutput(id,{confirm:true})).rejects.toThrow();
+  });
+  it("does not reserve or dispatch a print if adult authorization expires during queue preflight",async()=>{
+    const {service,lookup,cups,confirm,ledger}=setup();
+    let authorized=true;
+    const body=confirm();
+    cups.ready.mockImplementationOnce(async()=>{authorized=false;});
+    await expect(service.submit(id,lookup,body,()=>authorized)).rejects.toThrow("adult_session_required");
+    expect(ledger().get(id)).toBeUndefined();
+    expect(cups.submit).not.toHaveBeenCalled();
+  });
+  it("recovers queue-completed but unobserved output after a restart without dispatching again",async()=>{
+    const {service,lookup,deps,cups,confirm}=setup();
+    await service.submit(id,lookup,confirm());
+    cups.inspect.mockResolvedValue("queue_completed");
+    await service.status(id);
+    const restarted=new PrintService(deps);
+    expect(restarted.pending().pending).toMatchObject({jobId:id,state:"queue_completed",physicalOutputConfirmed:false});
+    await expect(restarted.confirmOutput(id,{confirm:true},()=>false)).rejects.toThrow("adult_session_required");
+    await restarted.confirmOutput(id,{confirm:true});
+    expect(restarted.pending().pending).toBeNull();
+    expect(cups.submit).toHaveBeenCalledTimes(1);
   });
   it("requires explicit flags, known USB media and finite positive caps",()=>{
     expect(()=>parseCommission({...config,deviceUri:"ipp://other"})).toThrow();
