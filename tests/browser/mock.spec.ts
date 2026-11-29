@@ -32,3 +32,16 @@ test("type an approved idea, inspect preview and manually simulate one print", a
   await expect(page.locator("#idea")).toBeEmpty();
   expect(offsite).toEqual([]);
 });
+
+test("an unreviewed idea cannot reach preview or print and a reviewed idea recovers", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#idea").fill("a cat child@example.test");
+  const refusal = page.waitForResponse(response => response.url().endsWith("/api/jobs") && response.status() === 422);
+  await page.locator("#make").click();
+  expect(await (await refusal).json()).toMatchObject({ error: { code: "not_approved" } });
+  await expect(page.locator("#mock-print")).toBeHidden();
+  await page.locator("#idea").fill("a cat");
+  await page.locator("#make").click();
+  await expect(page.locator("#mock-print")).toBeVisible();
+  await expect(page.getByText("child@example.test", { exact: false })).toHaveCount(0);
+});
