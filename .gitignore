@@ -1,0 +1,15 @@
+node_modules/
+.work/
+artifacts/*.zip
+dist/
+coverage/
+test-results/
+playwright-report/
+__pycache__/
+.env
+.env.*
+!.env.example
+admin-pin
+provider.env
+*.key
+*.pem

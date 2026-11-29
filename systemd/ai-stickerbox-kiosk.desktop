@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI Sticker Box Kiosk
+Comment=Open the local sticker application in kiosk mode
+TryExec=/opt/ai-stickerbox/scripts/start-kiosk-session.sh
+Exec=/opt/ai-stickerbox/scripts/start-kiosk-session.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true

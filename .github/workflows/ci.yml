@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deployment-and-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y shellcheck
+      - name: Lint shell scripts
+        run: shellcheck -x scripts/*.sh
+      - name: Exercise read-only negative preflight and kiosk URL guards
+        run: bash tests/deployment-contract.sh
+      - name: Check safe defaults and required documentation
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          expected = {
+              "IMAGE_PROVIDER": "mock",
+              "ASR_PROVIDER": "local",
+              "ALLOW_PAID_APIS": "false",
+              "CLOUD_ENABLED": "false",
+              "PRINT_ENABLED": "false",
+              "AUTO_PRINT": "false",
+              "HISTORY_ENABLED": "false",
+          }
+          values = {}
+          for line in Path("config/default.env").read_text().splitlines():
+              if line and not line.startswith("#"):
+                  key, value = line.split("=", 1)
+                  values[key] = value
+          assert all(values.get(key) == value for key, value in expected.items()), values
+          required = (
+              "docs/architecture.md",
+              "docs/child-safety.md",
+              "docs/commissioning.md",
+              "docs/hardware-integration.md",
+              "docs/hazards.md",
+              "docs/privacy.md",
+              "docs/provider-approval.md",
+              "docs/reference-parity.md",
+              "docs/threat-model.md",
+              "docs/troubleshooting.md",
+              "docs/validation-report.md",
+          )
+          assert all(Path(path).is_file() for path in required)
+          readme = Path("README.md").read_text()
+          sections = [line.strip().lower() for line in readme.splitlines() if line.startswith("## ")]
+          assert sections[-1] == "## optional live ai configuration"
+          assert readme.rstrip().endswith("Never activate an unimplemented path by editing environment variables alone.")
+          PY
+
+  application:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_PROVIDER: mock
+      CLOUD_ENABLED: "false"
+      ALLOW_PAID_APIS: "false"
+      PRINT_ENABLED: "false"
+      AUTO_PRINT: "false"
+      HISTORY_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require pinned application package
+        run: |
+          test -s pnpm-lock.yaml || { echo "::error::Generate and review pnpm-lock.yaml with the pinned manager before building"; exit 1; }
+      - name: Provision locked dependencies and test browser
+        run: |
+          docker build --tag stickerbox-checks --file - . <<'DOCKER'
+          FROM node:22-bookworm
+          WORKDIR /app
+          COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+          RUN corepack pnpm install --frozen-lockfile && corepack pnpm exec playwright install --with-deps chromium
+          COPY src ./src
+          COPY tests ./tests
+          COPY assets ./assets
+          COPY scripts ./scripts
+          COPY config ./config
+          COPY tsconfig.json vite.config.ts vitest.config.ts playwright.config.ts ./
+          DOCKER
+      - name: Run checks with external network disabled
+        run: |
+          docker run --rm --network none \
+            --env IMAGE_PROVIDER=mock \
+            --env CLOUD_ENABLED=false \
+            --env ALLOW_PAID_APIS=false \
+            --env PRINT_ENABLED=false \
+            --env AUTO_PRINT=false \
+            --env HISTORY_ENABLED=false \
+            stickerbox-checks sh -euc 'for check in lint typecheck build test smoke test:e2e; do corepack pnpm run "$check"; done'

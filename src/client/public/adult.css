@@ -1,0 +1,9 @@
+html { color-scheme: light; font: 110%/1.5 system-ui, sans-serif; background: #f5f2ea; color: #24292c; }
+main { max-width: 34rem; margin: 4vh auto; padding: 1.25rem; background: white; border-radius: 0.75rem; }
+label { display: block; font-weight: 600; }
+input, button { box-sizing: border-box; max-width: 100%; padding: 0.65rem; margin: 0.35rem 0; font: inherit; }
+button { cursor: pointer; min-height: 48px; }
+:focus-visible { outline: 3px solid #154f85; outline-offset: 2px; }
+img { display: block; max-width: 100%; height: auto; }
+canvas { display: block; max-width: 100%; height: auto; border: 1px solid; }
+[hidden] { display: none !important; }

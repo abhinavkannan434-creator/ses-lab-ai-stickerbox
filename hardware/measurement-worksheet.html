@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Sticker Box — Mechanical Measurement Worksheet</title>
+<style>
+  @page { size: A4 landscape; margin: 7mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #17212b; font: 9pt/1.2 Arial, sans-serif; }
+  h1 { margin: 0 0 2mm; font-size: 15pt; }
+  h2 { margin: 0 0 1.5mm; font-size: 10pt; border-bottom: 1px solid #536575; }
+  p { margin: 1mm 0 2mm; }
+  .meta { display: flex; gap: 8mm; margin-bottom: 2mm; }
+  .line { display: inline-block; min-width: 35mm; border-bottom: 1px solid #667; height: 4mm; }
+  .notice { padding: 1.5mm 2mm; border: 1px solid #a34a24; background: #fff3e8; font-weight: bold; }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 3mm; }
+  section { border: 1px solid #aeb8bf; padding: 2mm; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 2mm; font-size: 8pt; }
+  td, th { border: 1px solid #c6cdd2; padding: 1mm; vertical-align: top; }
+  th { text-align: left; background: #edf1f3; }
+  .blank { height: 5mm; }
+  .small { font-size: 7.5pt; }
+  .coords { margin: 1mm 0; font-weight: bold; }
+  footer { margin-top: 2mm; font-size: 8pt; }
+</style>
+</head>
+<body>
+<h1>Mechanical measurement worksheet — adult-supervised commissioning only</h1>
+<p class="notice">No measurement is requested now. Do not drill/modify devices or use the provisional CAD as a fit. Record exact units in mm; unknown means STOP.</p>
+<div class="meta">
+  <span>Date: <i class="line"></i></span>
+  <span>Instrument/method: <i class="line"></i></span>
+  <span>Measured by: <i class="line"></i></span>
+  <span>Printer label/variant: <i class="line"></i></span>
+</div>
+<p class="coords">Orientation for CAD coordinates: printer paper-feed direction = +X, front edge = +Y; origin at center of bottom outline. Do not scale photographs.</p>
+<div class="grid">
+  <section>
+    <h2>Printer outline, supports and underside</h2>
+    <table>
+      <tr><th>Body overall L × W × H</th><td class="blank">________ × ________ × ________ mm</td></tr>
+      <tr><th>Original feet (center x,y; contact L × W × H)</th><td>1 __________ 2 __________<br>3 __________ 4 __________</td></tr>
+      <tr><th>Bottom vents (center x,y; L × W)</th><td>1 __________________ 2 __________________<br>3 __________________ 4 __________________</td></tr>
+      <tr><th>Uncertain/covered regions</th><td class="blank">___________________________________</td></tr>
+    </table>
+    <h2>Printer access / ports (include connector and cable envelope)</h2>
+    <table>
+      <tr><th>Feature / face</th><th>Plan center x,y (mm)</th><th>Opening / keep-out L × W (mm)</th></tr>
+      <tr><td>USB/data</td><td class="blank"></td><td></td></tr>
+      <tr><td>Power</td><td class="blank"></td><td></td></tr>
+      <tr><td>Controls / latch</td><td class="blank"></td><td></td></tr>
+      <tr><td>Paper feed/exit + full loading/cover sweep</td><td class="blank"></td><td></td></tr>
+    </table>
+    <p>Additional access regions / cable exit directions: __________________________________________</p>
+  </section>
+  <section>
+    <h2>Existing Pi case (not PCB)</h2>
+    <table>
+      <tr><th>Case outer L × W × H</th><td class="blank">________ × ________ × ________ mm</td></tr>
+      <tr><th>Vent zones (center x,y; L × W)</th><td>1 __________________ 2 __________________<br>3 __________________</td></tr>
+      <tr><th>microSD, USB, HDMI, power and other port offsets/openings/keep-outs</th><td class="blank"></td></tr>
+      <tr><th>Case seams / access / cable directions</th><td class="blank"></td></tr>
+    </table>
+    <h2>Optional microphone + display stand</h2>
+    <table>
+      <tr><th>Mic body diameter × length</th><td class="blank">________ × ________ mm</td></tr>
+      <tr><th>Display remains on independent stand?</th><td>Yes / No ______</td></tr>
+      <tr><th>Stand and cable clearance only</th><td class="blank"></td></tr>
+      <tr><th>Display mass / mount geometry (record only)</th><td>________ kg / __________________</td></tr>
+    </table>
+    <p><b>CAD does not support monitor load.</b> Do not assume VESA holes, mass, center of gravity or touch support.</p>
+  </section>
+  <section>
+    <h2>Minimum cable bend radii + usable print bed</h2>
+    <table>
+      <tr><th>Cable (measure separately)</th><th>Min. radius (mm)</th></tr>
+      <tr><td>Printer 24 V supply lead</td><td class="blank"></td></tr>
+      <tr><td>Printer USB/data</td><td class="blank"></td></tr>
+      <tr><td>Pi USB-C power</td><td class="blank"></td></tr>
+      <tr><td>Pi HDMI/data</td><td class="blank"></td></tr>
+      <tr><td>Microphone / other</td><td class="blank"></td></tr>
+    </table>
+    <table>
+      <tr><th>Printer usable bed X × Y × Z</th><td class="blank">________ × ________ × ________ mm</td></tr>
+      <tr><th>Nozzle / plate / material limitations</th><td class="blank"></td></tr>
+    </table>
+    <h2>Record and stop conditions</h2>
+    <p>Method, accuracy/uncertainty, device orientation, conflicts and observations:</p>
+    <p class="blank">__________________________________________________________</p>
+    <p class="blank">__________________________________________________________</p>
+    <p>Enter measurements in <code>hardware/cad/profiles/measured.json</code>. Run the measured validator; review all keep-outs; print and measure the coupon first. Validation is not physical fit or safety approval.</p>
+  </section>
+</div>
+<footer>Physical fit, airflow, access, load, stability, cable-pull, vibration, thermal/material suitability and child-safety checks remain NOT TESTED until separately commissioned. Adults only for paper changes and jam clearing.</footer>
+</body>
+</html>

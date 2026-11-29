@@ -1,0 +1,14 @@
+[Unit]
+Description=AI Sticker Box kiosk in the current user's desktop session
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/opt/ai-stickerbox/scripts/kiosk.sh
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=graphical-session.target

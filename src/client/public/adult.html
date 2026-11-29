@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sticker Box · Adult controls</title>
+  <link rel="stylesheet" href="/adult.css">
+</head>
+<body>
+  <main>
+    <h1>Adult controls / Erwachsenenbereich</h1>
+    <form id="login">
+      <label for="pin">Adult PIN (8–16 digits)</label>
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{8,16}" maxlength="16" required autocomplete="off">
+      <button>Unlock / Entsperren</button>
+    </form>
+    <p id="status" role="status">Locked / Gesperrt</p>
+    <button id="logout" type="button" hidden>Lock / Sperren</button>
+    <section id="printer" hidden aria-labelledby="printer-title">
+      <h2 id="printer-title">Commissioned printer</h2>
+      <button id="preview" type="button">Preview one physical label</button>
+      <canvas id="raster" hidden aria-label="Exact monochrome label preview"></canvas>
+      <button id="submit-label" type="button" hidden>Confirm: print one label</button>
+      <button id="queue" type="button">Check queue</button>
+      <button id="cancel-label" type="button">Request cancellation</button>
+      <button id="confirm-label" type="button" hidden>I observed the physical label</button>
+      <p id="print-message" role="status"></p>
+    </section>
+    <p><a href="/">Return to Sticker Box</a></p>
+  </main>
+  <script src="/adult.js" defer></script>
+</body>
+</html>

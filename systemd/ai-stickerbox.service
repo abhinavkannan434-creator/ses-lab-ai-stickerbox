@@ -1,0 +1,34 @@
+[Unit]
+Description=SES-Lab AI Sticker Box local service
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=ai-stickerbox
+Group=ai-stickerbox
+WorkingDirectory=/opt/ai-stickerbox
+EnvironmentFile=-/etc/ai-stickerbox/provider.env
+EnvironmentFile=/etc/ai-stickerbox/app.env
+Environment=HOME=/var/lib/ai-stickerbox
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env node --import tsx src/server/main.ts
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=15s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+ReadWritePaths=/var/lib/ai-stickerbox
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

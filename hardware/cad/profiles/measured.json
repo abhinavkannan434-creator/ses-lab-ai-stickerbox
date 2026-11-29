@@ -1,0 +1,52 @@
+{
+  "profile_status": "incomplete-template",
+  "units": "mm",
+  "measurement_method": "REQUIRED: record caliper/ruler method and date",
+  "printer_length": null,
+  "printer_width": null,
+  "printer_height": null,
+  "printer_feet": [
+    { "x": null, "y": null, "length": null, "width": null, "height": null },
+    { "x": null, "y": null, "length": null, "width": null, "height": null },
+    { "x": null, "y": null, "length": null, "width": null, "height": null },
+    { "x": null, "y": null, "length": null, "width": null, "height": null }
+  ],
+  "printer_vent_zones": [
+    { "x": null, "y": null, "length": null, "width": null }
+  ],
+  "printer_keepouts": [
+    { "name": "paper exit/feed and loading sweep", "x": null, "y": null, "length": null, "width": null },
+    { "name": "ports, controls, latch and cable bend clearance", "x": null, "y": null, "length": null, "width": null }
+  ],
+  "printer_ports": [
+    { "name": "USB/data port and connector clearance", "face": "REPLACE_WITH_FACE", "x": null, "y": null, "length": null, "width": null },
+    { "name": "power port and connector clearance", "face": "REPLACE_WITH_FACE", "x": null, "y": null, "length": null, "width": null },
+    { "name": "controls and opening latch access", "face": "REPLACE_WITH_FACE", "x": null, "y": null, "length": null, "width": null },
+    { "name": "paper exit/feed and cover sweep", "face": "REPLACE_WITH_FACE", "x": null, "y": null, "length": null, "width": null }
+  ],
+  "pi_case_length": null,
+  "pi_case_width": null,
+  "pi_case_height": null,
+  "pi_vent_zones_measured": false,
+  "pi_case_vent_zones": [
+    { "x": null, "y": null, "length": null, "width": null }
+  ],
+  "pi_case_keepouts": [
+    { "name": "microSD access and USB/HDMI/power port clearance", "x": null, "y": null, "length": null, "width": null }
+  ],
+  "mic_holder_enabled": false,
+  "mic_body_diameter": null,
+  "mic_body_length": null,
+  "cable_min_bend_radius": null,
+  "cable_bend_radii": [
+    { "name": "printer power", "radius": null },
+    { "name": "printer data", "radius": null },
+    { "name": "Pi power", "radius": null },
+    { "name": "Pi data", "radius": null },
+    { "name": "microphone", "radius": null }
+  ],
+  "usable_bed_x": null,
+  "usable_bed_y": null,
+  "usable_bed_z": null,
+  "display_stays_on_independent_stand": true
+}
