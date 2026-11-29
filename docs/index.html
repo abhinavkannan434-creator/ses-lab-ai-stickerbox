@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f2ea">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Sticker Box · Interactive web demo</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header class="wrap top"><a class="brand" href="./"><span class="logo" aria-hidden="true">S</span> SES-Lab Sticker Box</a><a href="https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox">View GitHub ↗</a></header>
+<main class="wrap">
+<section class="hero">
+<div><p class="eyebrow">MASTER'S THESIS · OTH REGENSBURG</p><h1 data-i="title">Your idea,<br>as a sticker.</h1><p class="lead" data-i="intro">Try the Sticker Box right here. Choose a picture, make a black-and-white sticker, and simulate printing it.</p></div>
+<div class="status"><span class="dot"></span><span data-i="mode">Interactive web demo</span><small data-i="limit">Pre-made art · no live AI · no hardware</small></div>
+</section>
+<section class="workspace" aria-label="Interactive sticker demo">
+<div class="panel choose">
+<div class="panel-head"><span class="step">01</span><h2 data-i="choose">Choose your idea</h2><label class="language" for="language"><span data-i="language">Language</span><select id="language"><option value="en">English</option><option value="de">Deutsch</option></select></label></div>
+<form id="idea-form" autocomplete="off"><label for="idea" data-i="idea">Type an idea from the picture library</label><div class="input-row"><input id="idea" maxlength="120" placeholder="a cat" autocomplete="off" spellcheck="false"><button id="make" type="submit" class="primary" data-i="make">Make sticker</button></div></form>
+<p class="hint" data-i="pick">Or pick one of these nine pictures:</p>
+<div id="choices" class="choices"></div>
+<p class="notice" data-i="privacy">No microphone is requested, and your typed idea stays in this browser. Only the reviewed pictures below are available.</p>
+</div>
+<div class="panel preview">
+<div class="panel-head"><span class="step">02</span><h2 data-i="preview">Sticker preview</h2></div>
+<div id="paper" class="paper"><div id="empty" class="empty"><span aria-hidden="true">✦</span><p data-i="empty">Choose a picture to see your sticker.</p></div><canvas id="label" width="400" height="400" hidden aria-label="Black and white sticker preview"></canvas></div>
+<div class="meta"><span id="picture-name">—</span><span>50 × 50 mm · 400 × 400 px</span></div>
+<div class="buttons"><button id="simulate" class="primary" disabled data-i="print">Simulate print</button><button id="pdf" disabled data-i="pdf">Download label PDF</button><button id="reset" data-i="reset">Start over</button></div>
+<p id="message" class="message" role="status" aria-live="polite"></p>
+</div>
+</section>
+<section class="project">
+<div><p class="eyebrow">THE REAL MACHINE</p><h2 data-i="hardware">From the screen to the lab</h2><p data-i="hardwareText">The planned physical machine combines a Raspberry Pi, microphone, touchscreen and thermal printer. The CAD is digitally checked, but the actual hardware is still awaiting assembly and testing.</p><div class="links"><a href="https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox/blob/prototype-v2/hardware/cad/assembly.glb" data-i="model">3D model file ↗</a><a href="https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox/blob/prototype-v2/README.md" data-i="progress">Full project progress ↗</a></div></div>
+<img src="demo-assets/assembly_preview.png" alt="Provisional CAD assembly of the sticker box">
+</section>
+<footer><span data-i="footer">Public research demonstration · adult-supervised prototype · no tracking or AI API calls by the demo.</span><a href="https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox/blob/prototype-v2/docs/PUBLIC-DEMO.md">Demo details</a></footer>
+</main>
+<noscript>This interactive demo needs JavaScript. No server, API key or installation is required.</noscript>
+</body></html>

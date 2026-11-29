@@ -8,6 +8,12 @@ Imagine saying, “I want a cat sticker.” The idea is to let a small computer 
 
 **Current status (30 November 2026):** The laptop demo works with typed ideas and nine pre-made pictures. The computer can prepare a real printable PDF. Voice recognition, new AI-generated pictures and the physical machine are not fully working yet. This is a research prototype for adult-supervised testing, not a finished product for children.
 
+## Try the interactive web demo
+
+**[Open the public Sticker Box demo](https://abhinavkannan434-creator.github.io/ses-lab-ai-stickerbox/)** (available once GitHub Pages is enabled). Choose one of nine pictures, type a reviewed idea in English or German, preview a black-and-white label, simulate printing and download a PDF. No installation, account, API key, microphone or hardware is needed. This is a browser-only demonstration using pre-made pictures, not live AI generation.
+
+[Demo details and publication instructions](docs/PUBLIC-DEMO.md)
+
 ## What the machine will look like
 
 ![Revision A CAD model of the Sticker Box, with the touchscreen above the printer and the Raspberry Pi beside it](hardware/cad/assembly_preview.png)
