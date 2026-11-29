@@ -59,7 +59,7 @@ describe("ModelScope Qwen Image protocol adapter (mock transport only)", () => {
     expect(JSON.stringify(result)).not.toContain("cdn.modelscope.cn");
     expect(calls).toHaveLength(3);
 
-    expect(calls[0].url).toBe("https://api-inference.modelscope.cn/v1/images/generations");
+    expect(calls[0].url).toBe("https://api-inference.modelscope.ai/v1/images/generations");
     const submitHeaders = new Headers(calls[0].init.headers);
     expect(submitHeaders.get("authorization")).toBe("Bearer test-token");
     expect(submitHeaders.get("x-modelscope-async-mode")).toBe("true");
@@ -68,9 +68,9 @@ describe("ModelScope Qwen Image protocol adapter (mock transport only)", () => {
       prompt: "Simple friendly cat sticker, centered monochrome line art, bold black outlines, white background, no text.",
     });
 
-    expect(calls[1].url).toBe("https://api-inference.modelscope.cn/v1/tasks/task_123");
+    expect(calls[1].url).toBe("https://api-inference.modelscope.ai/v1/tasks/task_123");
     expect(new Headers(calls[1].init.headers).get("x-modelscope-task-type")).toBe("image_generation");
-    expect(calls.every((call) => call.url.startsWith("https://api-inference.modelscope.cn/"))).toBe(true);
+    expect(calls.every((call) => call.url.startsWith("https://api-inference.modelscope.ai/"))).toBe(true);
   });
 
   it("does not submit user-provided or unknown fixture prompts", async () => {

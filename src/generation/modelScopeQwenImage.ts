@@ -1,7 +1,8 @@
 import { reviewedFixtures } from "../safety/fixtures";
 
-const API_BASE = "https://api-inference.modelscope.cn";
-const MODEL_ID = "Qwen/Qwen-Image";
+const API_BASE = "https://api-inference.modelscope.ai";
+export const MODELSCOPE_MODELS = ["Qwen/Qwen-Image", "Tongyi-MAI/Z-Image-Turbo"] as const;
+type ModelScopeModel = typeof MODELSCOPE_MODELS[number];
 
 const promptsByFixture: Readonly<Record<string, string>> = {
   apple: "Simple friendly apple sticker, centered monochrome line art, bold black outlines, white background, no text.",
@@ -33,6 +34,7 @@ export class ModelScopeAdapterError extends Error {
 
 export interface ModelScopeAdapterOptions {
   enabled?: boolean;
+  model?: ModelScopeModel;
   accessToken?: string;
   /** Explicitly injected transport; this adapter never selects global fetch by default. */
   fetcher?: typeof fetch;
@@ -44,7 +46,7 @@ export interface ModelScopeAdapterOptions {
 export interface QuarantinedImageTask {
   status: "quarantined";
   moderation: "unavailable";
-  model: typeof MODEL_ID;
+  model: ModelScopeModel;
   taskId: string;
   outputCount: number;
 }
@@ -93,6 +95,7 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
  */
 export class ModelScopeQwenImageAdapter {
   private readonly enabled: boolean;
+  private readonly model: ModelScopeModel;
   private readonly accessToken?: string;
   private readonly fetcher?: typeof fetch;
   private readonly pollIntervalMs: number;
@@ -101,6 +104,8 @@ export class ModelScopeQwenImageAdapter {
 
   constructor(options: ModelScopeAdapterOptions = {}) {
     this.enabled = options.enabled ?? false;
+    this.model = options.model ?? MODELSCOPE_MODELS[0];
+    if (!MODELSCOPE_MODELS.includes(this.model)) throw new RangeError("Unsupported ModelScope image model");
     this.accessToken = options.accessToken;
     this.fetcher = options.fetcher;
     this.pollIntervalMs = options.pollIntervalMs ?? 2000;
@@ -151,7 +156,7 @@ export class ModelScopeQwenImageAdapter {
       {
         method: "POST",
         headers: { ...headers, "X-ModelScope-Async-Mode": "true" },
-        body: JSON.stringify({ model: MODEL_ID, prompt }),
+        body: JSON.stringify({ model: this.model, prompt }),
       },
       signal,
     );
@@ -183,7 +188,7 @@ export class ModelScopeQwenImageAdapter {
       return {
         status: "quarantined",
         moderation: "unavailable",
-        model: MODEL_ID,
+        model: this.model,
         taskId,
         outputCount,
       };
@@ -195,7 +200,7 @@ export class ModelScopeQwenImageAdapter {
     if (!this.fetcher) throw new ModelScopeAdapterError("transport_unavailable");
     let response: Response;
     try {
-      response = await this.fetcher(url, { ...init, signal });
+      response = await this.fetcher(url, { ...init, signal, redirect: "error" });
     } catch {
       if (signal?.aborted) throw new ModelScopeAdapterError("cancelled");
       throw new ModelScopeAdapterError("provider_unavailable");
