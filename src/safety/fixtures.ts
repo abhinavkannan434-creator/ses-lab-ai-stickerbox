@@ -29,7 +29,7 @@ export const reviewedFixtures: readonly ReviewedFixture[] = [
     file: "cat.svg",
     sha256: "ebb705511fdd457df05d239c9344e3bebbbc784e682253a3076db69208a3c26d",
     title: { en: "Friendly cat", de: "Freundliche Katze" },
-    phrases: { en: ["cat", "a cat", "kitty"], de: ["katze", "eine katze", "kätzchen"] },
+    phrases: { en: ["cat", "a cat", "kitty", "a friendly cat"], de: ["katze", "eine katze", "kätzchen", "eine freundliche katze"] },
     category: "animal",
     review: "explicit-reviewed-demo-only",
   },
@@ -68,6 +68,27 @@ export const reviewedFixtures: readonly ReviewedFixture[] = [
     phrases: { en: ["star", "a star"], de: ["stern", "ein stern"] },
     category: "nature",
     review: "explicit-reviewed-demo-only",
+  },
+  {
+    id: "snail", file: "snail.svg",
+    sha256: "3781dce2283cf509cb1615b0ae2eaee0ce9451745d55d1165baaac140b7ddc22",
+    title: { en: "Garden snail", de: "Gartenschnecke" },
+    phrases: { en: ["snail", "a snail", "garden snail"], de: ["schnecke", "eine schnecke", "gartenschnecke"] },
+    category: "animal", review: "explicit-reviewed-demo-only",
+  },
+  {
+    id: "sailboat", file: "sailboat.svg",
+    sha256: "f715102c3ee01190e273b314603b7de4c3222a004c4b00c83edb522da33d082d",
+    title: { en: "Little sailboat", de: "Kleines Segelboot" },
+    phrases: { en: ["sailboat", "a sailboat", "little sailboat"], de: ["segelboot", "ein segelboot", "kleines segelboot"] },
+    category: "educational-object", review: "explicit-reviewed-demo-only",
+  },
+  {
+    id: "balloon", file: "balloon.svg",
+    sha256: "6ac629033a0d98d948c49865b4b8859cd6c6f1344c250500b011df7704fa7ace",
+    title: { en: "Hot air balloon", de: "Heißluftballon" },
+    phrases: { en: ["hot air balloon", "a hot air balloon"], de: ["heißluftballon", "ein heißluftballon", "heissluftballon"] },
+    category: "educational-object", review: "explicit-reviewed-demo-only",
   },
 ];
 

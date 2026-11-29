@@ -35,7 +35,8 @@ case "$choice" in
   1)
     provider="modelscope"
     credential_name="MODELSCOPE_API_TOKEN"
-    printf 'ModelScope token (input hidden): ' > /dev/tty
+    model_id="Qwen/Qwen-Image"
+    printf 'Verify Qwen/Qwen-Image hosted access and free allowance at https://www.modelscope.ai/models/Qwen/Qwen-Image and obtain a token in your ModelScope account.\nModelScope token (input hidden): ' > /dev/tty
     IFS= read -r -s token < /dev/tty
     printf '\n' > /dev/tty
     valid_secret "$token" || die "Credential is empty or contains unsupported characters; no file changed."
@@ -43,18 +44,22 @@ case "$choice" in
   2)
     provider="cloudflare"
     credential_name="CLOUDFLARE_API_TOKEN"
-    printf 'Cloudflare account ID (input hidden): ' > /dev/tty
+    model_id="@cf/black-forest-labs/flux-1-schnell"
+    printf 'Verify Workers Free, then create a scoped Workers AI token at https://dash.cloudflare.com/profile/api-tokens\nCloudflare account ID (input hidden): ' > /dev/tty
     IFS= read -r -s account_id < /dev/tty
     printf '\nCloudflare API token (input hidden): ' > /dev/tty
     IFS= read -r -s token < /dev/tty
     printf '\n' > /dev/tty
-    valid_secret "$account_id" && valid_secret "$token" ||
-      die "A field is empty or contains unsupported characters; no file changed."
+    if [[ ! "$account_id" =~ ^[[:xdigit:]]{32}$ ]] || ! valid_secret "$token"; then
+      die "Expected a 32-digit hexadecimal account ID and a valid token."
+    fi
     ;;
   3)
     safe_confirm "REMOVE" "This selects mock mode and deletes the stored provider credential." ||
       die "Removal cancelled; no changes made."
-    install -o root -g root -m 0644 "$SCRIPT_DIR/../config/default.env" "$ETC_DIR/app.env.new.$$"
+    cp -p -- "$ETC_DIR/app.env" "$ETC_DIR/app.env.new.$$"
+    sed -i -e 's/^IMAGE_PROVIDER=.*/IMAGE_PROVIDER=mock/' -e 's/^IMAGE_MODEL=.*/IMAGE_MODEL=none/' \
+      -e 's/^CLOUD_ENABLED=.*/CLOUD_ENABLED=false/' -e 's/^ALLOW_PAID_APIS=.*/ALLOW_PAID_APIS=false/' "$ETC_DIR/app.env.new.$$"
     mv -f "$ETC_DIR/app.env.new.$$" "$ETC_DIR/app.env"
     install -o root -g root -m 0600 /dev/null "$ETC_DIR/provider.env.new.$$"
     mv -f "$ETC_DIR/provider.env.new.$$" "$ETC_DIR/provider.env"
@@ -65,9 +70,7 @@ case "$choice" in
   *) die "Invalid selection; no changes made." ;;
 esac
 
-printf '\nExact model ID from the selected provider official model/inference page (not a guessed name): ' > /dev/tty
-IFS= read -r model_id < /dev/tty || die "Could not read model ID."
-valid_model_id "$model_id" || die "Model ID is empty or contains unsupported characters; no file changed."
+printf '\nSelected model: %s\n' "$model_id" > /dev/tty
 printf '\nFinal confirmation: choose this provider only after verifying your own current free-tier eligibility, quota, terms, provider permissions, and institutional approval. No live request will be made. Type CONFIGURE to continue: ' > /dev/tty
 reply=""
 IFS= read -r reply < /dev/tty || die "Could not read confirmation."

@@ -16,7 +16,7 @@ type Health = {
 const translations = {
   en: {
     title: "Your idea, as a sticker.",
-    intro: "Choose one of the reviewed offline ideas. This demo uses pre-made art; it does not generate new images.",
+    intro: "Say an idea from the library, type it, or pick one below.",
     mode: "OFFLINE DEMO · PRE-GENERATED ART",
     micTitle: "Record a sticker idea",
     micBody: "Record up to 15 seconds. When local speech recognition is configured, this device checks your words. Otherwise the recording is discarded. You can always type instead.",
@@ -34,7 +34,7 @@ const translations = {
     ideaPlaceholder: "Try “a friendly cat” or “a flower”",
     make: "Make preview",
     ideas: "Try an idea",
-    fixtures: ["A cat", "A flower", "A rainbow", "A friendly robot", "An apple", "A star"],
+    fixtures: ["A cat", "A flower", "A rainbow", "A friendly robot", "An apple", "A star", "A snail", "A sailboat", "A hot air balloon"],
     safety: "Only exact ideas from the reviewed demo library are accepted. Unknown ideas are refused; nothing is sent to an AI service.",
     unavailable: "The local demo service could not be reached. Start the server and try again.",
     busy: "Preparing the reviewed demo image…",
@@ -53,7 +53,7 @@ const translations = {
     statusReady: "Demo ready",
     statusUnavailable: "Service unavailable",
     reset: "Start a new idea",
-    footer: "For supervised adult testing only · no history · live AI disabled",
+    footer: "For supervised adult testing only · live AI disabled",
     cancelRequest: "Cancel request",
     settingsNav: "Settings",
     diagnosticsNav: "Diagnostics",
@@ -116,7 +116,7 @@ const translations = {
   },
   de: {
     title: "Deine Idee als Sticker.",
-    intro: "Wähle eine geprüfte Offline-Idee. Diese Demo verwendet vorbereitete Bilder und erzeugt keine neuen Bilder.",
+    intro: "Sprich eine Idee aus der Sammlung, tippe sie ein oder wähle eine aus.",
     mode: "OFFLINE-DEMO · VORGEFERTIGTE BILDER",
     micTitle: "Stickeridee aufnehmen",
     micBody: "Nimm bis zu 15 Sekunden auf. Wenn die lokale Spracherkennung eingerichtet ist, prüft dieses Gerät deine Worte. Andernfalls wird die Aufnahme verworfen. Du kannst auch tippen.",
@@ -134,7 +134,7 @@ const translations = {
     ideaPlaceholder: "Zum Beispiel „eine Katze“ oder „eine Blume“",
     make: "Vorschau erstellen",
     ideas: "Idee ausprobieren",
-    fixtures: ["Eine Katze", "Eine Blume", "Ein Regenbogen", "Ein freundlicher Roboter", "Ein Apfel", "Ein Stern"],
+    fixtures: ["Eine Katze", "Eine Blume", "Ein Regenbogen", "Ein freundlicher Roboter", "Ein Apfel", "Ein Stern", "Eine Schnecke", "Ein Segelboot", "Ein Heißluftballon"],
     safety: "Nur genaue Ideen aus der geprüften Demo-Bibliothek werden angenommen. Andere Ideen werden abgelehnt und nicht an einen KI-Dienst gesendet.",
     unavailable: "Der lokale Demo-Dienst ist nicht erreichbar. Starte den Server und versuche es erneut.",
     busy: "Geprüftes Demo-Bild wird geladen …",
@@ -153,7 +153,7 @@ const translations = {
     statusReady: "Demo bereit",
     statusUnavailable: "Dienst nicht verfügbar",
     reset: "Neue Idee starten",
-    footer: "Nur für beaufsichtigte Tests durch Erwachsene · kein Verlauf · Live-KI deaktiviert",
+    footer: "Für beaufsichtigte Tests durch Erwachsene · Live-KI deaktiviert",
     cancelRequest: "Anfrage abbrechen",
     settingsNav: "Einstellungen",
     diagnosticsNav: "Diagnose",
@@ -222,6 +222,7 @@ if (!app) throw new Error("Missing application root");
 let locale: Locale = "en";
 let health: Health | undefined;
 let currentJob: StickerJob | undefined;
+let printKey: string | undefined;
 let pendingController: AbortController | undefined;
 let requestInFlight = false;
 let screen: "home" | "settings" | "diagnostics" | "recording" | "transcription" | "preview" = "home";
@@ -236,6 +237,7 @@ type MicrophoneStatus =
   | "unsupported"
   | "failed";
 let microphoneStatus: MicrophoneStatus = "not-tested";
+let displayObservation = "";
 
 function discardSpeech() {
   activeRecording?.cancel();
@@ -302,20 +304,22 @@ function updateHealthStatus(): void {
     speechStatus.textContent = speechStatusLabel();
   }
 
-  function speechStatusLabel(): string {
-    if (!health) return text("notTested");
-    return health.asr.available ? (locale === "de" ? "Verfügbar" : "Available") : text("notConfigured");
-  }
   const microphone = document.querySelector<HTMLElement>("#home-microphone-status");
   if (microphone) microphone.textContent = microphoneStatusText();
 }
 
+function speechStatusLabel(): string {
+  if (!health) return text("notTested");
+  return health.asr.available ? (locale === "de" ? "Verfügbar" : "Available") : text("notConfigured");
+}
+
 function renderHome(message = ""): void {
   currentJob = undefined;
+  printKey = undefined;
   screen = "home";
   const samples = translations[locale].fixtures as string[];
   app!.innerHTML = `
-    <main class="shell">
+    <main class="shell home">
       <header class="topbar">
         <a class="brand" href="/" aria-label="Sticker Box home"><span class="brand-mark" aria-hidden="true">✳</span> sticker box</a>
         <div class="top-actions">
@@ -329,30 +333,21 @@ function renderHome(message = ""): void {
           <button class="button button-quiet" id="open-diagnostics" type="button">${text("diagnosticsNav")}</button>
         </div>
       </header>
-      <section class="hero">
+      <section class="studio" aria-labelledby="studio-title">
         <div class="hero-copy">
           <div class="mode-pill"><span class="status-dot"></span>${text("mode")}</div>
-          <h1>${text("title")}</h1>
+          <h1 id="studio-title">${text("title")}</h1>
           <p class="lede">${text("intro")}</p>
+          <div class="voice-panel">
+            <button class="talk-disc" id="home-hold" type="button" aria-label="${text("holdToTalk")}">
+              <span class="mic-symbol" aria-hidden="true"><i></i></span><strong>${text("holdToTalk")}</strong>
+            </button>
+            <div><strong>${locale === "de" ? "Bis zu 15 Sekunden" : "Up to 15 seconds"}</strong>
+            <button class="button button-secondary" id="open-recording" type="button">${text("tapStart")}</button></div>
+          </div>
+          <p class="home-status"><span id="demo-status">${health ? text("statusReady") : text("statusUnavailable")}</span><span>${text("localAsr")} · <b id="speech-status">${speechStatusLabel()}</b></span></p>
         </div>
-        <div class="status-card">
-          <div class="status-head"><span class="status-icon" aria-hidden="true">✓</span><strong id="demo-status">${health ? text("statusReady") : text("statusUnavailable")}</strong></div>
-          <ul>
-            <li><span>Image</span><b>Mock · offline</b></li>
-            <li><span>${text("localAsr")}</span><b id="speech-status">${speechStatusLabel()}</b></li>
-            <li><span>${text("microphone")}</span><b id="home-microphone-status">${microphoneStatusText()}</b></li>
-            <li><span>${text("display")}</span><b>${text("notTested")}</b></li>
-            <li><span>${text("printer")}</span><b>Mock only</b></li>
-            <li><span>${text("historyStatus")}</span><b>Off</b></li>
-          </ul>
-        </div>
-      </section>
-      <section class="work-area" aria-labelledby="idea-label">
-        <div class="voice-unavailable" role="status">
-          <span class="mic-icon" aria-hidden="true">◉</span>
-          <div><strong>${text("micTitle")}</strong><p>${text("micBody")}</p></div>
-          <button class="button button-secondary" id="open-recording" type="button">${text("startVoice")}</button>
-        </div>
+        <section class="work-area" aria-labelledby="idea-label">
         <form id="idea-form" class="idea-form">
           <label id="idea-label" for="idea">${text("ideaLabel")}</label>
           <textarea id="idea" name="prompt" maxlength="120" rows="2" placeholder="${text("ideaPlaceholder")}" required autocomplete="off"></textarea>
@@ -363,7 +358,7 @@ function renderHome(message = ""): void {
           <p class="section-label">${text("ideas")}</p>
           <div class="idea-chips">${samples.map((sample) => `<button type="button" class="idea-chip" data-prompt="${escapeHtml(sample)}">${escapeHtml(sample)}</button>`).join("")}</div>
         </div>
-        <p class="safety-note"><span aria-hidden="true">ⓘ</span> ${text("safety")}</p>
+        </section>
       </section>
       <footer>${text("footer")}</footer>
     </main>`;
@@ -373,7 +368,40 @@ function renderHome(message = ""): void {
   });
   document.querySelector<HTMLButtonElement>("#open-settings")!.addEventListener("click", renderSettings);
   document.querySelector<HTMLButtonElement>("#open-diagnostics")!.addEventListener("click", renderDiagnostics);
-  document.querySelector<HTMLButtonElement>("#open-recording")!.addEventListener("click", renderRecording);
+  document.querySelector<HTMLButtonElement>("#open-recording")!.addEventListener("click", () => {
+    renderRecording();
+    document.querySelector<HTMLButtonElement>("#toggle-recording")!.click();
+  });
+  const homeHold = document.querySelector<HTMLButtonElement>("#home-hold")!;
+  const startHomeHold = (pointerId?: number, key?: string) => {
+    renderRecording();
+    document.querySelector<HTMLButtonElement>("#toggle-recording")!.click();
+    const controller = activeRecording;
+    const cleanup = new AbortController();
+    const release = (discard: boolean) => {
+      cleanup.abort();
+      if (discard) controller?.cancel();
+      else controller?.stop();
+    };
+    const options = { signal: cleanup.signal };
+    if (pointerId !== undefined) {
+      window.addEventListener("pointerup", e => { if (e.pointerId === pointerId) release(false); }, options);
+      window.addEventListener("pointercancel", e => { if (e.pointerId === pointerId) release(true); }, options);
+    } else {
+      window.addEventListener("keyup", e => { if (e.key === key) { e.preventDefault(); release(false); } }, options);
+    }
+    window.addEventListener("blur", () => release(true), options);
+  };
+  homeHold.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    startHomeHold(event.pointerId);
+  });
+  homeHold.addEventListener("keydown", event => {
+    if (event.repeat || ![" ", "Enter"].includes(event.key)) return;
+    event.preventDefault();
+    startHomeHold(undefined, event.key);
+  });
   const form = document.querySelector<HTMLFormElement>("#idea-form")!;
   const input = document.querySelector<HTMLTextAreaElement>("#idea")!;
   const count = document.querySelector<HTMLSpanElement>("#char-count")!;
@@ -397,9 +425,7 @@ function renderHome(message = ""): void {
 function microphoneStatusText(): string {
   const statuses: Record<MicrophoneStatus, string> = {
     "not-tested": text("notTested"),
-    "permission-granted": locale === "de"
-      ? "Berechtigung erteilt; Browseraufnahme möglich, Hardware nicht geprüft"
-      : "Permission granted; browser capture works, hardware not validated",
+    "permission-granted": locale === "de" ? "Browserzugriff erlaubt" : "Browser permission granted",
     "permission-denied": locale === "de" ? "NICHT VERFÜGBAR · Zugriff abgelehnt" : "UNAVAILABLE · permission denied",
     missing: locale === "de" ? "NICHT VERFÜGBAR · kein Mikrofon" : "UNAVAILABLE · microphone missing",
     busy: locale === "de" ? "NICHT VERFÜGBAR · Mikrofon belegt" : "UNAVAILABLE · microphone busy",
@@ -435,13 +461,15 @@ function renderSettings(): void {
           </div>
           <div class="setup-list">
             ${setupRow(text("microphone"), microphoneStatusText(), text("micBody"))}
-            ${setupRow(text("display"), text("notTested"), locale === "de" ? "Display- und Touch-Hardware wurden nicht geprüft." : "Display and touch hardware have not been tested.")}
+            ${setupRow(text("display"), displayObservation || text("notTested"), `${innerWidth} × ${innerHeight} CSS px`)}
             ${setupRow(text("printer"), text("notTested"), locale === "de" ? "Kein Druckertest ausgeführt; physische Ausgabe bleibt deaktiviert." : "No printer test was run; physical output remains disabled.")}
             ${setupRow(text("localAsr"), speechStatusLabel(), health?.asr.message ?? text("unavailableStatus"))}
             ${setupRow(text("provider"), "MOCK · LIVE DISABLED", locale === "de" ? "Nur geprüfte Offline-Vorlagen; keine Anbieter-Zugangsdaten konfiguriert." : "Reviewed offline fixtures only; no provider credentials configured.")}
             ${setupRow(text("outputSafety"), text("unavailableStatus"), health?.moderation.message ?? text("unavailableStatus"))}
           </div>
-          <div class="surface-actions"><button class="button button-secondary" id="settings-test-mic" type="button">${text("testMicrophone")}</button></div>
+          <div class="surface-actions"><button class="button button-secondary" id="settings-test-mic" type="button">${text("testMicrophone")}</button>
+            <button class="button button-secondary" id="test-display" type="button">${locale === "de" ? "Eingabe testen" : "Test display input"}</button>
+          </div><div id="display-targets" hidden></div>
         </section>
         <aside class="locked-notice" role="note"><p>${text("adultLocked")}</p><a href="/adult.html">${text("adultLogin")}</a></aside>
       </section>
@@ -451,6 +479,28 @@ function renderSettings(): void {
   document.querySelector<HTMLButtonElement>("#settings-diagnostics")!.addEventListener("click", renderDiagnostics);
   document.querySelector<HTMLButtonElement>("#refresh-settings")!.addEventListener("click", () => void checkHealth());
   document.querySelector<HTMLButtonElement>("#settings-test-mic")!.addEventListener("click", renderRecording);
+  document.querySelector<HTMLButtonElement>("#test-display")!.addEventListener("click", () => {
+    const area = document.querySelector<HTMLElement>("#display-targets")!;
+    area.hidden = false;
+    area.replaceChildren();
+    const types = new Set<string>();
+    for (let n = 1; n <= 4; n++) {
+      const target = document.createElement("button");
+      target.type = "button";
+      target.className = "button button-secondary";
+      target.textContent = `${locale === "de" ? "Ziel" : "Target"} ${n}`;
+      target.addEventListener("click", e => {
+        const type = e instanceof PointerEvent && e.pointerType ? e.pointerType : "keyboard";
+        types.add(type);
+        target.disabled = true;
+        if (area.querySelector("button:enabled")) return;
+        displayObservation = (locale === "de" ? "4 Eingaben erfasst · " : "4 targets activated · ") + [...types].join(", ");
+        renderSettings();
+      });
+      area.append(target);
+    }
+    area.querySelector("button")!.focus();
+  });
 }
 
 function renderDiagnostics(): void {
@@ -475,13 +525,13 @@ function renderDiagnostics(): void {
           </div>
           <div class="setup-list">
             ${setupRow(text("microphone"), microphoneStatusText(), text("micBody"))}
-            ${setupRow(text("display"), text("notTested"), locale === "de" ? "Kein Betriebssystem- oder Displaytest ausgeführt." : "No operating-system or display test was performed.")}
+            ${setupRow(text("display"), displayObservation || text("notTested"), `${innerWidth} × ${innerHeight} CSS px`)}
             ${setupRow(text("printer"), text("notTested"), text("noPhysicalOutput"))}
             ${setupRow(text("localAsr"), speechStatusLabel(), health?.asr.message ?? text("unavailableStatus"))}
             ${setupRow(text("imageStatus"), "MOCK · OFFLINE", locale === "de" ? "Nur geprüfte, vorgefertigte Vorlagen; keine Live-Anfragen." : "Reviewed pre-generated fixtures only; no live requests.")}
             ${setupRow(text("outputSafety"), text("unavailableStatus"), health?.moderation.message ?? text("unavailableStatus"))}
             ${setupRow(text("printStatus"), text("noPhysicalOutput"), health?.printing.mode ?? text("unavailableStatus"))}
-            ${setupRow(text("historyStatus"), health?.history === "off" ? "OFF" : text("notTested"), locale === "de" ? "Kein Verlauf wird gespeichert." : "No history is stored.")}
+            ${setupRow(text("historyStatus"), locale === "de" ? "Standardmäßig aus" : "Off by default", text("adultLocked"))}
             ${setupRow(text("adminStatus"), text("pinRequired"), text("adultLogin"))}
           </div>
         </section>
@@ -828,27 +878,42 @@ function renderPreview(job: StickerJob, message = ""): void {
           <div class="mode-pill"><span class="status-dot"></span>${text("mode")}</div>
           <p class="eyebrow">${text("previewTitle")}</p>
           <h1>${escapeHtml(job.fixture.title)}</h1>
-          <p class="lede">${text("previewHint")}</p>
-          <div class="fixture-badge"><span aria-hidden="true">▧</span> ${text("fixture")}</div>
+          <p class="lede">${image ? (locale === "de" ? "Simuliertes Etikett · 50 × 50 mm · 203 dpi" : "Demo label · 50 × 50 mm · 203 dpi") : escapeHtml(message || (cancelled ? text("cancelled") : text("printed")))}</p>
           <div class="preview-actions">
-            ${image ? `<button class="button button-primary" id="mock-print" type="button">${text("mockPrint")}</button>` : ""}
+            ${image ? `<button class="button button-primary" id="mock-print" type="button" disabled>${text("mockPrint")}</button>` : ""}
             ${image ? `<a class="button button-quiet" href="/adult.html#${encodeURIComponent(job.id)}">${locale === "de" ? "Druckvorschau für Erwachsene" : "Adult printer preview"}</a>` : ""}
             ${image ? `<button class="button button-secondary" id="abort-print" type="button" hidden>${text("cancelRequest")}</button>` : ""}
             ${image ? `<button class="button button-secondary" id="cancel-job" type="button">${text("cancel")}</button>` : ""}
-            <button class="button button-secondary" id="start-again" type="button">${text("reset")}</button>
+            ${image ? "" : `<button class="button button-secondary" id="start-again" type="button">${text("reset")}</button>`}
           </div>
-          <p class="form-message" role="status">${escapeHtml(message)}</p>
-          <p class="safety-note"><span aria-hidden="true">ⓘ</span> ${text("safety")}</p>
+          <p class="form-message" role="status">${image ? escapeHtml(message) : ""}</p>
         </div>
         <div class="art-card">
-          ${image ? `<img class="sticker-art" src="${escapeHtml(job.fixture.previewUrl)}" alt="${escapeHtml(job.fixture.title)} sticker, reviewed pre-generated fixture" />` : `<div class="result-state"><span aria-hidden="true">${cancelled ? "↶" : "✓"}</span><p>${escapeHtml(message || (cancelled ? text("cancelled") : text("printed")))}</p></div>`}
+          ${image ? `<img class="sticker-art" src="${escapeHtml(job.fixture.previewUrl)}" alt="${escapeHtml(job.fixture.title)}" />` : `<div class="result-state"><span aria-hidden="true">${cancelled ? "↶" : "✓"}</span></div>`}
           <span class="art-caption">${text("fixture")}</span>
         </div>
       </section>
       <footer>${text("footer")}</footer>
     </main>`;
 
-  document.querySelector<HTMLButtonElement>("#start-over")?.addEventListener("click", () => renderHome());
+  const raster = document.querySelector<HTMLImageElement>(".sticker-art");
+  const mockPrint = document.querySelector<HTMLButtonElement>("#mock-print");
+  if (raster && mockPrint) {
+    const ready = () => { mockPrint.disabled = raster.naturalWidth === 0; };
+    raster.addEventListener("load", ready);
+    raster.addEventListener("error", () => {
+      mockPrint.disabled = true;
+      document.querySelector<HTMLElement>(".preview-copy .form-message")!.textContent = text("unavailable");
+    });
+    if (raster.complete) ready();
+  }
+  document.querySelector<HTMLButtonElement>("#start-over")?.addEventListener("click", async () => {
+    if (image) {
+      await cancelJob(job);
+      if (currentJob?.status !== "cancelled") return;
+    }
+    renderHome();
+  });
   document.querySelector<HTMLButtonElement>("#start-again")?.addEventListener("click", () => renderHome());
   document.querySelector<HTMLButtonElement>("#mock-print")?.addEventListener("click", () => void simulatePrint(job));
   document.querySelector<HTMLButtonElement>("#cancel-job")?.addEventListener("click", () => void cancelJob(job));
@@ -867,7 +932,7 @@ async function submitIdea(
   const abortButton = document.querySelector<HTMLButtonElement>(abortSelector);
   const submitLabel = submitButton?.textContent ?? text("make");
   const navigationButtons = [...document.querySelectorAll<HTMLButtonElement>(
-    "#open-settings, #open-diagnostics, #open-recording, #transcription-home, #record-again",
+    "#open-settings, #open-diagnostics, #home-hold, #open-recording, #transcription-home, #record-again",
   )];
   const normalized = prompt.trim();
   if (!normalized) {
@@ -898,6 +963,12 @@ async function submitIdea(
       signal: controller.signal,
     });
     if (!response.ok) {
+      if (response.status === 422) {
+        const input = document.querySelector<HTMLTextAreaElement>("#idea, #fallback-idea");
+        if (input) input.value = "";
+        const count = document.querySelector("#char-count");
+        if (count) count.textContent = "0 / 120";
+      }
       message!.textContent = response.status === 422 ? text("promptError") : await readError(response);
       return;
     }
@@ -935,6 +1006,7 @@ async function cancelJob(job: StickerJob): Promise<void> {
 }
 
 async function simulatePrint(job: StickerJob): Promise<void> {
+  if (pendingController) return;
   if (!window.confirm(text("printConfirm"))) return;
   const button = document.querySelector<HTMLButtonElement>("#mock-print");
   const abortButton = document.querySelector<HTMLButtonElement>("#abort-print");
@@ -947,23 +1019,30 @@ async function simulatePrint(job: StickerJob): Promise<void> {
     button.textContent = text("busy");
   }
   if (cancelJobButton) cancelJobButton.disabled = true;
+  document.querySelector<HTMLButtonElement>("#start-over")!.disabled = true;
   if (abortButton) abortButton.hidden = false;
   if (message) message.textContent = text("printPending");
   try {
     const response = await fetch(`/api/jobs/${encodeURIComponent(job.id)}/print`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idempotencyKey: crypto.randomUUID() }),
+      body: JSON.stringify({ idempotencyKey: printKey ??= crypto.randomUUID() }),
       signal: controller.signal,
     });
     if (!response.ok) throw new Error(await readError(response));
     const result = (await response.json()) as PrintResult;
     if (result.physicalOutput !== false || result.status !== "mocked") throw new Error("unexpected-print-mode");
-    renderPreview({ ...job, status: "mocked", fixture: { ...job.fixture, previewUrl: "" } }, text("printed"));
+    renderPreview({ ...job, status: "mocked", fixture: { ...job.fixture, previewUrl: "" } }, `${text("printed")} ${result.mockPrintId}`);
   } catch (error) {
+    try {
+      const response = await fetch(`/api/jobs/${encodeURIComponent(job.id)}`, { signal: AbortSignal.timeout(3000) });
+      if (response.ok) {
+        const actual = await response.json() as StickerJob;
+        if (actual.status !== "preview") { renderPreview(actual); return; }
+      }
+    } catch { /* The same idempotency key is retained if the adult retries. */ }
     renderPreview(job, error instanceof Error && error.name === "AbortError"
-      ? text("printRequestCancelled")
-      : text("printError"));
+      ? text("printRequestCancelled") : error instanceof Error && error.message.includes("limit") ? error.message : text("printError"));
   } finally {
     if (pendingController === controller) pendingController = undefined;
   }

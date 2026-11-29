@@ -22,17 +22,24 @@ function credential(): string | undefined {
   }
 }
 
-export function createAdminRoutes(readRecord = credential, now = Date.now) {
+export function createAdminRoutes(readRecord = credential, now = Date.now, onSessionEnd = () => {}) {
   const router = new Hono<{ Variables: { adultAuthorized: boolean } }>();
   let session: { token: string; expires: number; record: string } | undefined;
   let failures = 0, retryAt = 0, verifying = false;
+  let expiry: NodeJS.Timeout | undefined;
+  function endSession() {
+    clearTimeout(expiry);
+    session = undefined;
+    onSessionEnd();
+  }
   router.use("*", async (c, next) => {
     if (c.req.method !== "GET" && (c.req.header("origin") !== new URL(c.req.url).origin ||
         c.req.header("x-stickerbox-admin") !== "1")) {
       return c.json({ error: "same_origin_required" }, 403);
     }
     if (c.req.path === "/api/admin/login" && c.req.method === "POST") return next();
-    if (!session || session.expires <= now() || readRecord() !== session.record ||
+    if (session && (session.expires <= now() || readRecord() !== session.record)) endSession();
+    if (!session ||
         getCookie(c, COOKIE) !== session.token) return c.json({ error: "adult_session_required" }, 401);
     c.set("adultAuthorized", true);
     await next();
@@ -70,14 +77,17 @@ export function createAdminRoutes(readRecord = credential, now = Date.now) {
         return c.json({ error: "incorrect_pin" }, 401);
       }
       failures = 0;
+      endSession();
       session = { token: randomBytes(32).toString("hex"), expires: now() + ttl, record };
+      expiry = setTimeout(endSession, ttl);
+      expiry.unref();
       setCookie(c, COOKIE, session.token, { httpOnly: true, sameSite: "Strict", path: "/api/admin", maxAge: 300 });
       return c.json({ authorized: true, expiresInSeconds: 300 });
     } finally { clearTimeout(timer); reader.releaseLock(); verifying = false; }
   });
   router.get("/session", (c) => c.json({ authorized: true, cloud: "disabled", history: "off" }));
   router.post("/logout", (c) => {
-    session = undefined;
+    endSession();
     deleteCookie(c, COOKIE, { path: "/api/admin" });
     return c.json({ authorized: false });
   });

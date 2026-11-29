@@ -3,9 +3,11 @@ import { speechApi } from "../speech/api";
 import { Hono } from "hono";
 import { createAdminRoutes } from "./adminAuth";
 import { DailyQuota } from "./dailyQuota";
+import { SessionGallery } from "./sessionGallery";
 import { createPrinterRoutes } from "./printerRoutes";
 import type { ApiError, CreateJobRequest, Locale, PrintResult, StickerJob } from "../shared/contracts";
-import { readApprovedFixture, reviewedFixtures } from "../safety/fixtures";
+import { reviewedFixtures } from "../safety/fixtures";
+import { renderLabel, png, sha256 } from "../imaging/raster";
 import { generateSticker } from "../generation/workflow";
 import { readApprovedPreview, type FixtureApproval } from "../safety/outputGate";
 
@@ -13,16 +15,26 @@ interface StoredJob {
   job: StickerJob;
   fixtureId: string;
   approval: FixtureApproval;
+  rasterHash: string;
   printKey?: string;
   printResult?: PrintResult;
 }
 
 const jobs = new Map<string, StoredJob>();
+const gallery = new SessionGallery();
 const requestIds = new Map<string, { fingerprint: string; jobId: string }>();
 const MAX_JOBS = 100;
 const daily = new DailyQuota(process.env.NODE_ENV === "production" ? "/var/lib/ai-stickerbox" : undefined);
 const MAX_BODY_BYTES = 2048;
 const REQUEST_ID_PATTERN = /^[a-zA-Z0-9_-]{8,80}$/;
+const demoStock = { widthMm: 50, heightMm: 50, marginMm: 3, dpi: 203, threshold: 128, dither: false };
+
+function approvedRaster(approval: FixtureApproval, id: string) {
+  const bytes = readApprovedPreview(approval, id);
+  if (!bytes) return;
+  try { return png(renderLabel(bytes, demoStock)); }
+  catch { return; }
+}
 
 function jsonError(code: string, message: string, status: 400 | 403 | 404 | 409 | 413 | 422 | 429 | 503) {
   return Response.json({ error: { code, message } } satisfies ApiError, { status });
@@ -191,6 +203,8 @@ app.post("/api/jobs", async (c) => {
     if (stored) return jobResponse(stored.job);
   }
   if (!makeRoomForJob()) return jsonError("busy", "Please reset this demo before starting another.", 429);
+  const raster = approvedRaster(result.approval, jobId);
+  if (!raster) return jsonError("fixture_unavailable", "This label could not be prepared.", 503);
   const allowance = daily.reserve("requests", process.env.MAX_DAILY_REQUESTS);
   if (allowance !== "reserved") return allowance === "limit"
     ? jsonError("daily_limit", "Daily sticker limit reached. Tageslimit erreicht.", 429)
@@ -210,7 +224,7 @@ app.post("/api/jobs", async (c) => {
     physicalOutput: false,
     createdAt: new Date().toISOString(),
   };
-  jobs.set(jobId, { job, fixtureId: fixture.id, approval: result.approval });
+  jobs.set(jobId, { job, fixtureId: fixture.id, approval: result.approval, rasterHash: sha256(raster) });
   requestIds.set(body.requestId, { fingerprint, jobId });
   return c.json(job, 201);
 });
@@ -225,12 +239,12 @@ app.get("/api/jobs/:id/preview", (c) => {
   if (!stored || stored.job.status !== "preview") {
     return jsonError("not_approved", "This preview is no longer available.", 404);
   }
-  const bytes = readApprovedPreview(stored.approval, c.req.param("id"));
-  if (!bytes) return jsonError("fixture_unavailable", "This demo image could not be approved.", 503);
+  const bytes = approvedRaster(stored.approval, c.req.param("id"));
+  if (!bytes || sha256(bytes) !== stored.rasterHash) return jsonError("fixture_unavailable", "This demo image could not be approved.", 503);
   return new Response(Uint8Array.from(bytes), {
     headers: {
-      "Content-Type": "image/svg+xml; charset=utf-8",
-      "Content-Disposition": 'inline; filename="reviewed-demo.svg"',
+      "Content-Type": "image/png",
+      "Content-Disposition": 'inline; filename="demo-label.png"',
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "no-store",
     },
@@ -274,7 +288,8 @@ app.post("/api/jobs/:id/print", async (c) => {
       ? c.json(stored.printResult)
       : jsonError("already_printed", "This job already has a simulated print.", 409);
   }
-  if (stored.job.status !== "preview" || !readApprovedPreview(stored.approval, stored.job.id)) {
+  const raster = approvedRaster(stored.approval, stored.job.id);
+  if (stored.job.status !== "preview" || !raster || sha256(raster) !== stored.rasterHash) {
     return jsonError("not_approved", "Only an approved reviewed demo can be simulated.", 422);
   }
 
@@ -286,17 +301,37 @@ app.post("/api/jobs/:id/print", async (c) => {
     jobId: stored.job.id,
     status: "mocked",
     mockPrintId: `MOCK-${randomUUID()}`,
+    rasterHash: stored.rasterHash,
     physicalOutput: false,
     message: "Mock only. No printer was contacted and no label was produced.",
   };
   stored.printKey = key;
   stored.printResult = result;
   stored.job.status = "mocked";
+  gallery.add(stored.fixtureId, stored.job.locale, stored.job.fixture.title);
   stored.job.fixture = { ...stored.job.fixture, previewUrl: "" };
   return c.json(result, 201);
 });
 
-const admin = createAdminRoutes();
+const admin = createAdminRoutes(undefined, undefined, () => gallery.disable());
+admin.get("/history", (c) => c.json(gallery.status()));
+admin.post("/history/enable", (c) => { gallery.enable(); return c.json(gallery.status()); });
+admin.post("/history/disable", (c) => { gallery.disable(); return c.json(gallery.status()); });
+admin.post("/history/clear", (c) => { gallery.clear(); return c.json(gallery.status()); });
+admin.post("/history/:id/delete", (c) => { gallery.remove(c.req.param("id")); return c.json(gallery.status()); });
+admin.post("/history/:id/reprint", async (c) => {
+  const entry = gallery.get(c.req.param("id"));
+  const fixture = reviewedFixtures.find(item => item.id === entry?.fixtureId);
+  if (!entry || !fixture) return jsonError("not_found", "This session item expired.", 404);
+  // A reprint gets a new quota reservation, content approval and preview.
+  return app.request("/api/jobs", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ requestId: randomUUID(), prompt: fixture.phrases[entry.locale][0], locale: entry.locale }) });
+});
+admin.get("/diagnostics", (c) => c.json({
+  platform: process.platform, architecture: process.arch, asr: speech.health().message,
+  printer: process.env.PRINT_ENABLED === "true" ? "Physical queue requires adult verification" : "Mock only",
+  cloud: "Disabled", history: "Off by default",
+}));
 admin.route("/printer", createPrinterRoutes((id) => {
   const stored = jobs.get(id);
   return stored?.job.status === "preview" ? stored.approval : undefined;

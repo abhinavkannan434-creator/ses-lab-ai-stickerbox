@@ -16,6 +16,25 @@
     </form>
     <p id="status" role="status">Locked / Gesperrt</p>
     <button id="logout" type="button" hidden>Lock / Sperren</button>
+    <section id="adult-tools" hidden>
+      <h2>Commissioning</h2>
+      <ol>
+        <li>Run <code>bash scripts/doctor.sh</code> on the Pi to inspect devices, queues and media.</li>
+        <li>Use the microphone test and tap each target in the display check. Set the paper size and DPI on the Pi, then print one calibration pattern under supervision.</li>
+        <li>Complete a local speech test and one simulated sticker. Keep external AI off until hardware, safety and privacy checks are approved.</li>
+        <li>Optional provider setup is last. Run <code>sudo bash scripts/configure.sh</code> locally. The kiosk never asks for an API token.</li>
+      </ol>
+      <h2>Local diagnostics</h2>
+      <button id="check-diagnostics" type="button">Refresh</button>
+      <button id="save-diagnostics" type="button" disabled>Save redacted JSON</button>
+      <dl id="diagnostics"></dl>
+      <h2>Session gallery</h2>
+      <p id="gallery-state" role="status"></p>
+      <button id="gallery-toggle" type="button" disabled></button>
+      <button id="gallery-clear" type="button" hidden>Delete all</button>
+      <button id="gallery-refresh" type="button">Refresh gallery</button>
+      <ul id="gallery-items"></ul>
+    </section>
     <section id="printer" hidden aria-labelledby="printer-title">
       <h2 id="printer-title">Commissioned printer</h2>
       <button id="preview" type="button">Preview one physical label</button>

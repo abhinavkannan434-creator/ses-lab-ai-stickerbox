@@ -10,6 +10,9 @@ readonly SERVICE_UNIT="ai-stickerbox.service"
 readonly SYSTEM_UNIT_PATH="/etc/systemd/system/ai-stickerbox.service"
 readonly USER_UNIT_PATH="/usr/lib/systemd/user/ai-stickerbox-kiosk.service"
 : "$APP_DIR" "$ETC_DIR" "$STATE_DIR" "$SERVICE_UNIT" "$SYSTEM_UNIT_PATH" "$USER_UNIT_PATH"
+if [[ -d "$APP_DIR/runtime/bin" ]]; then
+  export PATH="$APP_DIR/runtime/bin:$PATH"
+fi
 
 log() { printf '[ai-stickerbox] %s\n' "$*"; }
 warn() { printf '[ai-stickerbox] WARNING: %s\n' "$*" >&2; }
@@ -40,7 +43,7 @@ check_node_runtime() {
 
 check_install_tools() {
   local tool
-  for tool in df awk tar find stat cmp sha256sum systemctl runuser useradd groupadd getent install chown chmod apt-get apt-cache dpkg-query; do
+  for tool in df awk tar find stat cmp sha256sum flock systemctl runuser useradd groupadd getent install chown chmod apt-get apt-cache dpkg-query; do
     command -v "$tool" >/dev/null 2>&1 ||
       { warn "Required deployment utility '$tool' is unavailable."; return 1; }
   done
@@ -49,8 +52,9 @@ check_install_tools() {
 check_disk_space() {
   local available_kb
   available_kb="$(df -Pk /opt 2>/dev/null | awk 'NR==2 {print $4}')"
-  [[ "$available_kb" =~ ^[0-9]+$ ]] && (( available_kb >= 1048576 )) ||
-    { warn "At least 1 GiB free under /opt is required."; return 1; }
+  if [[ ! "$available_kb" =~ ^[0-9]+$ ]] || (( available_kb < 3145728 )); then
+    warn "At least 3 GiB free under /opt is required for runtime, build and rollback."; return 1
+  fi
 }
 
 source_root() {

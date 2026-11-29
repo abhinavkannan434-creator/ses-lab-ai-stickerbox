@@ -44,8 +44,12 @@ describe("offline demo API", () => {
 
     const preview = await app.request(job.fixture.previewUrl);
     expect(preview.status).toBe(200);
-    expect(preview.headers.get("content-type")).toContain("image/svg+xml");
-    expect(await preview.text()).toContain("<svg");
+    expect(preview.headers.get("content-type")).toBe("image/png");
+    const raster = Buffer.from(await preview.arrayBuffer());
+    expect(raster.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect([raster.readUInt32BE(16), raster.readUInt32BE(20)]).toEqual([400, 400]);
+    const print = await postJson(`/api/jobs/${job.id}/print`, { idempotencyKey: requestId() });
+    expect((await print.json()).rasterHash).toBe((await import("node:crypto")).createHash("sha256").update(raster).digest("hex"));
   });
 
   it("reuses the same request ID and rejects reuse for another idea", async () => {

@@ -3,7 +3,7 @@ const login = document.querySelector("#login");
 const logout = document.querySelector("#logout");
 const statusText = document.querySelector("#status");
 const pin = document.querySelector("#pin");
-const jobId = location.hash.slice(1);
+let jobId = location.hash.slice(1);
 const printer = document.querySelector("#printer");
 const canvas = document.querySelector("#raster");
 const submitLabel = document.querySelector("#submit-label");
@@ -11,19 +11,37 @@ const confirmLabel = document.querySelector("#confirm-label");
 const printMessage = document.querySelector("#print-message");
 let approval;
 let expiryTimer;
+const adultTools = document.querySelector("#adult-tools");
+const diagnostics = document.querySelector("#diagnostics");
+const saveDiagnostics = document.querySelector("#save-diagnostics");
+const galleryState = document.querySelector("#gallery-state");
+const galleryToggle = document.querySelector("#gallery-toggle");
+const galleryClear = document.querySelector("#gallery-clear");
+const galleryItems = document.querySelector("#gallery-items");
+let report, galleryEnabled = false;
 function show(authorized, message) {
   login.hidden = authorized;
   logout.hidden = !authorized;
   statusText.textContent = message;
   printer.hidden = !authorized || !/^[0-9a-f-]{36}$/.test(jobId);
-  if (!authorized) resetPreview();
+  adultTools.hidden = !authorized;
+  if (!authorized) {
+    resetPreview();
+    report = undefined;
+    saveDiagnostics.disabled = galleryToggle.disabled = true;
+    diagnostics.replaceChildren();
+    galleryItems.replaceChildren();
+    galleryState.textContent = "";
+    printMessage.textContent = "";
+  }
   clearTimeout(expiryTimer);
   if (authorized) expiryTimer = setTimeout(() => refresh(), 300000);
 }
 async function refresh() {
   try {
     const r = await fetch("/api/admin/session", { cache: "no-store" });
-    show(r.ok, r.ok ? "Adult session active. Cloud and history are off." : "Locked / Gesperrt");
+    show(r.ok, r.ok ? "Adult session active." : "Locked / Gesperrt");
+    if (r.ok) await Promise.all([readDiagnostics(), galleryAction()]);
   } catch {
     show(false, "Cannot reach local service.");
   }
@@ -82,7 +100,8 @@ async function printerAction(action) {
       submitLabel.hidden = false;
       printMessage.textContent = `${data.widthMm} × ${data.heightMm} mm, ${data.dpi} dpi · ${data.queue} · ${data.media}`;
     } else {
-      printMessage.textContent = `Printer: ${data.state}. Physical output ${data.physicalOutputConfirmed ? "confirmed by operator" : "not confirmed"}.`;
+      const queueId = Number.isSafeInteger(data.cupsId) ? `CUPS job ${data.cupsId} · ` : "";
+      printMessage.textContent = `${queueId}${data.state}. Physical output ${data.physicalOutputConfirmed ? "confirmed by operator" : "not confirmed"}.`;
       confirmLabel.hidden = data.state !== "queue_completed";
     }
   } catch {
@@ -101,4 +120,84 @@ logout.addEventListener("click", async () => {
   } catch { statusText.textContent = "Could not confirm logout. Do not leave the kiosk unattended."; }
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) void refresh(); });
+
+async function adminRequest(path, method = "GET") {
+  const response = await fetch("/api/admin/" + path, {
+    method, cache: "no-store", headers: { "x-stickerbox-admin": "1" },
+  });
+  if (response.status === 401) show(false, "Session expired. Unlock again.");
+  if (!response.ok) throw new Error("Request unavailable");
+  return response.json();
+}
+async function readDiagnostics() {
+  report = undefined;
+  saveDiagnostics.disabled = true;
+  try {
+    const result = await adminRequest("diagnostics");
+    if (adultTools.hidden) return;
+    const fields = ["platform", "architecture", "printer", "asr", "cloud", "history"];
+    if (!fields.every(key => typeof result[key] === "string")) throw new Error("Missing field");
+    report = Object.fromEntries(fields.map(key => [key, result[key]]));
+    diagnostics.replaceChildren();
+    for (const [key, value] of Object.entries(report)) {
+      const label = document.createElement("dt"), detail = document.createElement("dd");
+      label.textContent = key.toUpperCase();
+      detail.textContent = value;
+      diagnostics.append(label, detail);
+    }
+    saveDiagnostics.disabled = false;
+  } catch { diagnostics.textContent = "Diagnostics unavailable. Run the local doctor command."; }
+}
+document.querySelector("#check-diagnostics").addEventListener("click", readDiagnostics);
+saveDiagnostics.addEventListener("click", () => {
+  if (!report || adultTools.hidden) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: "application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "stickerbox-diagnostics.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+async function galleryAction(action = "") {
+  const suffix = action ? "/" + action : "";
+  try {
+    const data = await adminRequest("history" + suffix, action ? "POST" : "GET");
+    if (adultTools.hidden) return;
+    if (action.endsWith("/reprint")) {
+      if (!/^[0-9a-f-]{36}$/.test(data.id)) throw new Error("Invalid job");
+      jobId = data.id;
+      history.replaceState(null, "", "#" + jobId);
+      printer.hidden = false;
+      await printerAction("preview");
+      printer.scrollIntoView();
+      return;
+    }
+    galleryEnabled = data.enabled === true;
+    galleryState.textContent = galleryEnabled ? `Approved stickers kept in memory for ${data.retentionMinutes} minutes.` : "Off. No stickers are being saved.";
+    galleryToggle.textContent = galleryEnabled ? "Turn off and clear" : "Enable short session history";
+    galleryToggle.disabled = false;
+    galleryClear.hidden = !data.items.length;
+    galleryItems.replaceChildren();
+    for (const item of data.items) {
+      if (!/^[0-9a-f-]{36}$/.test(item.id)) continue;
+      const row = document.createElement("li");
+      row.textContent = item.title + " ";
+      for (const [name, verb] of [["Preview reprint", "reprint"], ["Delete", "delete"]]) {
+        const button = document.createElement("button");
+        button.type = "button"; button.textContent = name;
+        button.addEventListener("click", () => { button.disabled = true; void galleryAction(item.id + "/" + verb); });
+        row.append(button);
+      }
+      galleryItems.append(row);
+    }
+  } catch {
+    galleryState.textContent = "Gallery unavailable. Refresh before trying again.";
+    galleryItems.replaceChildren();
+    galleryClear.hidden = true;
+    galleryToggle.disabled = true;
+  }
+}
+galleryToggle.addEventListener("click", () => galleryAction(galleryEnabled ? "disable" : "enable"));
+galleryClear.addEventListener("click", () => galleryAction("clear"));
+document.querySelector("#gallery-refresh").addEventListener("click", () => galleryAction());
 void refresh();

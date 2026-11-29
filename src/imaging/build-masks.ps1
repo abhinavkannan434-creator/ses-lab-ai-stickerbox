@@ -1,12 +1,12 @@
 # Developer-only: regenerate the reviewed 640x640 grayscale masters on Windows (WPF).
 # The runtime never accepts an SVG or raster from the client.
-param([string[]]$Fixture)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore
 $out = Join-Path $PSScriptRoot 'masters'
 [void][IO.Directory]::CreateDirectory($out)
 foreach ($file in Get-ChildItem (Join-Path $PSScriptRoot '..\..\assets\fixtures\*.svg')) {
-    if ($Fixture -and $file.BaseName -notin $Fixture) { continue }
+    # The later artwork uses the cross-platform renderer in build-library-masks.cjs.
+    if ($file.BaseName -notin 'apple','cat','flower','rainbow','robot','star') { continue }
     $bytes = [Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($file.FullName).Replace("`r`n", "`n"))
     $sourceHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
     [xml]$doc = [Text.Encoding]::UTF8.GetString($bytes)

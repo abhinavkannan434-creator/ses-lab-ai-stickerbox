@@ -34,6 +34,7 @@ export interface PrintResult {
   jobId: string;
   status: "mocked";
   mockPrintId: string;
+  rasterHash: string;
   physicalOutput: false;
   message: string;
 }

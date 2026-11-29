@@ -8,11 +8,11 @@ Type=simple
 User=ai-stickerbox
 Group=ai-stickerbox
 WorkingDirectory=/opt/ai-stickerbox
-EnvironmentFile=-/etc/ai-stickerbox/provider.env
 EnvironmentFile=/etc/ai-stickerbox/app.env
 Environment=HOME=/var/lib/ai-stickerbox
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/env node --import tsx src/server/main.ts
+ExecStart=/opt/ai-stickerbox/runtime/bin/node --import tsx src/server/main.ts
+Environment=WHISPER_BIN=/opt/ai-stickerbox/runtime/bin/whisper-cli
 Restart=on-failure
 RestartSec=3s
 TimeoutStopSec=15s

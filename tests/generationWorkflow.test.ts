@@ -68,7 +68,11 @@ describe("generation workflow", () => {
       classify: vi.fn().mockRejectedValue(new Error("private diagnostic")),
     });
 
-    it("rejects unknown formats and excessive dimensions before classification", async () => {
+    expect(await generateSticker("cat", "en", "job", cloud()))
+      .toEqual({ status: "blocked", reason: "classifier-error" });
+  });
+
+  it("rejects unknown formats and excessive dimensions before classification", async () => {
       const classify = vi.fn();
       const wide = Buffer.from(pixel);
       wide.writeUInt32BE(5000, 16);
@@ -77,9 +81,6 @@ describe("generation workflow", () => {
           .toEqual({ status: "blocked", reason: "invalid-image" });
       }
       expect(classify).not.toHaveBeenCalled();
-    });
-    expect(await generateSticker("cat", "en", "job", cloud()))
-      .toEqual({ status: "blocked", reason: "classifier-error" });
   });
 
   it("aborts and blocks even when the classifier never settles", async () => {
