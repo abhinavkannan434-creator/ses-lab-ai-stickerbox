@@ -20,7 +20,9 @@ The actual tests execute in Docker with `--network none`, no host hardware passt
 
 ## GitHub alternative (no local Docker)
 
-Commit the extracted `virtual-test/` directory and the workflow file (not the ZIP itself), then push to the intended branch. On GitHub, open Actions → Virtual hardware acceptance → Run workflow, choose your branch/model and run. The workflow supports manual dispatch and runs on changes to its own workflow file on `prototype-v2` (Tiny model). Ordinary source pushes do not trigger this larger suite. Download the `stickerbox-virtual-results` artifact, including logs, JSON reports, screenshots and label PDFs. GitHub Actions usage/quota is subject to your account. Do not send API keys or private data to this public project.
+Commit the extracted `virtual-test/` directory and the workflow file (not the ZIP itself), then push to the intended branch. On GitHub, open Actions → Virtual hardware acceptance → Run workflow, choose your branch/model and run. The workflow supports manual dispatch and runs on changes to its own workflow file on `prototype-v2` (currently Base model for ASR diagnosis). Ordinary source pushes do not trigger this larger suite. Download the `stickerbox-virtual-results` artifact, including logs, JSON reports, screenshots and label PDFs. GitHub Actions usage/quota is subject to your account. Do not send API keys or private data to this public project.
+
+The virtual suite also runs a research-only diagnostic on its own two generated synthetic recordings, recording raw synthetic transcript, recognized intent, and latency. It does not expose raw speech from the production API or weaken exact matching. The failed Tiny acceptance run remains a failure; the Base comparison is a separate run.
 
 ## Automated tests and expected output
 

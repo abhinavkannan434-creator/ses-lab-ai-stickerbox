@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Verify offline moderation research metrics (no model download)
+        run: python3 -m unittest discover -s research/moderation -p 'test_*.py'
       - name: Check shell syntax
         run: |
           for script in scripts/*.sh; do bash -n "$script"; done

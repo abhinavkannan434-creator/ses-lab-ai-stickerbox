@@ -27,6 +27,7 @@ run_check unit corepack pnpm run test
 run_check smoke corepack pnpm run smoke
 run_check browser-regression corepack pnpm run test:e2e
 run_check synthetic-audio python3 virtual-test/synthetic-audio.py "$VIRTUAL_AUDIO"
+run_check synthetic-asr-diagnostic node --import tsx virtual-test/asr-diagnostic.mjs
 for mode in typed en de; do
   run_check "api-$mode" node --import tsx virtual-test/acceptance.mjs "$mode"
   run_check "browser-$mode" node virtual-test/browser-demo.mjs "$mode"
