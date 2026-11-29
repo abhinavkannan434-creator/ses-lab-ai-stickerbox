@@ -48,7 +48,7 @@ export class Ledger {
   // the newest completed job that still needs an adult to observe the label.
   recovery() {
     const rows = this.load();
-    return rows.find(r=>!terminal(r)) ?? rows.findLast(r=>r.state==="queue_completed");
+    return rows.find(r=>!terminal(r)) ?? rows.slice().reverse().find(r=>r.state==="queue_completed");
   }
   private change(fn: (rows: Ticket[])=>Ticket) {
     const lock = join(this.dir,"print-ledger.lock");
