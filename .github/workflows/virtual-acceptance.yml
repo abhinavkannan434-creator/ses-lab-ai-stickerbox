@@ -1,0 +1,29 @@
+name: Virtual hardware acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Multilingual Whisper model
+        type: choice
+        options: [tiny, base]
+        default: tiny
+permissions:
+  contents: read
+jobs:
+  virtual-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and execute isolated virtual acceptance
+        env:
+          WHISPER_VARIANT: ${{ inputs.model }}
+        run: python3 virtual-test/run.py --model "$WHISPER_VARIANT" --output "$RUNNER_TEMP/stickerbox-virtual-results"
+      - name: Upload virtual acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickerbox-virtual-results
+          path: ${{ runner.temp }}/stickerbox-virtual-results/
+          if-no-files-found: warn
+          retention-days: 7

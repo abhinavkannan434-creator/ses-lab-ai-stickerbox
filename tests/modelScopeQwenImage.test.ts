@@ -34,7 +34,7 @@ describe("ModelScope Qwen Image protocol adapter (mock transport only)", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("submits the fixed model prompt, polls the documented async task, and returns quarantined metadata only", async () => {
+  it.each(["Qwen/Qwen-Image", "Tongyi-MAI/Z-Image-Turbo"] as const)("submits %s and returns only quarantined task metadata", async (model) => {
     const { calls, fetcher } = fakeTransport([
       response({ task_id: "task_123" }, 202),
       response({ task_status: "PENDING" }),
@@ -46,13 +46,14 @@ describe("ModelScope Qwen Image protocol adapter (mock transport only)", () => {
       fetcher,
       pollIntervalMs: 0,
       maxPollAttempts: 3,
+      model,
     });
 
     const result = await adapter.generateReviewedFixture("cat");
     expect(result).toEqual({
       status: "quarantined",
       moderation: "unavailable",
-      model: "Qwen/Qwen-Image",
+      model,
       taskId: "task_123",
       outputCount: 1,
     });
@@ -64,7 +65,7 @@ describe("ModelScope Qwen Image protocol adapter (mock transport only)", () => {
     expect(submitHeaders.get("authorization")).toBe("Bearer test-token");
     expect(submitHeaders.get("x-modelscope-async-mode")).toBe("true");
     expect(JSON.parse(String(calls[0].init.body))).toEqual({
-      model: "Qwen/Qwen-Image",
+      model,
       prompt: "Simple friendly cat sticker, centered monochrome line art, bold black outlines, white background, no text.",
     });
 
