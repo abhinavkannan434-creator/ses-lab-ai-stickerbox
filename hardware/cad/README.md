@@ -1,134 +1,34 @@
-# SES-Lab modular desktop fixture — prototype CAD
+# SES-Lab AI Sticker Box — integrated CAD, revision A (PROVISIONAL)
 
-This is an editable, parametric **prototype fixture**, not a printer enclosure or a
-released-fit design. It leaves the printer's bottom open, supports it only at
-measured original feet, keeps the paper path and service access open, and carries
-the already-enclosed Pi separately. The printer and Pi bodies in the assembly
-preview are visualization-only and must never be printed.
+This is the actual CAD interpretation of the approved concept: a white KNAON Y813BT as the main device, existing yellow/black enclosed Raspberry Pi mounted upright on its right, a small microphone at the front of the side chamber, and a 10-inch-class tablet above the printer. The original printer and Pi do not need to be drilled or altered. Device solids are simplified clearance envelopes, not manufacturer CAD or printable replacements. The output slot and Pi face are visual-only markers.
 
-## Status and source of dimensions
+## Files
+- `assembly.step`: complete, colored CAD assembly (including reference envelopes); import into FreeCAD, Fusion or other STEP-compatible CAD.
+- `assembly.glb`: rotatable visualization, units converted from mm to metres.
+- `STL/`: individual printable components, normalized to bed Z=0. Hardware envelopes are not exported here.
+- `STEP/`: editable solid geometry of each printable component.
+- `source/build.py`: editable parametric CadQuery source; change the parameter dictionary and dependent mounting geometry after measurement. Run with CadQuery, trimesh, NumPy and Pillow. Rendering additionally uses DejaVu Sans fonts installed in the original environment; substitute local fonts if necessary.
+- `bom.csv`, `measurements.md`, `validation.json`: quantities, measurement requirements and recorded geometry tests.
 
-`profiles/provisional.scad` uses the 182 × 99 × 87 mm Y813BT nominal envelope
-reported in the supplied project requirements. It is provisional, manual-based,
-and must be confirmed against the exact printer and orientation. The Pi PCB's
-official 85 × 56 mm size is not the case size. The Pi case placeholder dimensions
-and provisional printer-foot positions are illustrative only; they are not
-measurements, fit allowances, or a basis for fabrication. No photographs were
-scaled.
+## Geometry and assumptions (mm)
+- Printer nominal envelope: 182 across × 99 deep × 87 high, from the existing repository's provisional profile; verify orientation and all exterior dimensions on the actual device.
+- Pi case: **assumed** 108 high × 76 deep × 34 thick, mounted with the broad ventilated face outward.
+- Tablet: **assumed** 245 × 155 × 12 outer envelope; 10-inch-class display, not a measured model. Fixed 15° rearward tilt from vertical. Two rear towers transfer the load to the base; nothing is screwed into the printer lid.
+- Microphone: **assumed** 12 mm diameter × 30 mm long compact cylindrical module; removable slotted saddle. If actual microphone is a PCB or a different shape, revise this component.
+- Main base 204 × 146, side base 66 × 146, assembled nominal footprint 270 × 146; rear stabilizers extend overall depth to 193. The tablet is centered over the printer, not the entire base. 12 mm underside clearance before rubber pads.
+- All components fit a nominal 220 × 220 × 250 mm bed in at least one axis-aligned orientation. This is a geometric check, not a printability or support/orientation guarantee.
 
-Dimension references: the Raspberry Pi 5 board outline is documented at
-<https://www.raspberrypi.com/documentation/computers/sbcs.html>; it does not
-specify the existing case dimensions used here. The provisional Y813BT envelope
-is cited in the project requirements from
-<https://manuals.plus/knaon/knaon-y813bt-bluetooth-thermal-label-printer-user-manual>;
-the vendor's manual/driver page is
-<https://knaon.com/pages/knaon-y813-bt-user-manual>. The CAD source records
-182 × 99 × 87 mm only as provisional nominal values, not verified dimensions.
+## Intended assembly (design review only)
+1. Bolt the main and side bases together using two seam bridges with M4 bolts, washers and locking nuts. Fit underside feet with nonslip rubber pads; mount rear stabilizers beneath the two tower feet with shared through bolts. Verify fasteners do not protrude into hardware.
+2. Install the two printer stops on the front rail; use padded retention appropriate to the measured printer feet. Do not cover the bottom vent, paper exit, rear feed, switch, connectors, or lid release. Rear feed path remains open between the towers; actual loading sweep is unverified. A final retention design depends on the real device measurements.
+3. Bolt the Pi cradle to the side base, insert the original enclosed Pi and secure it with suitable soft retention straps through the corner slots only if clear of the actual vents and ports. No screw should enter the Pi case. Confirm both broad faces have adequate airflow and full connector clearance.
+4. Install the small mic saddle on the slotted front region. Seat the actual microphone and use a suitably sized compliant retainer. Ensure mic inlet remains open and cable strain is relieved.
+5. Install two rear display towers. Bolt the two inclined display arms to the towers. The tablet rests on padded lower shelves and is held by the two adjustable top clips. Do not clamp active glass; verify actual bezel dimensions and use protective pads. Confirm screw/nut access before the display is fitted. The model's upper clips are provisional; do not load them until checked.
+6. Fit cable clips using suitable screws and route cables outside paper/lid/vent keepouts. Use separate manufacturer-approved supplies; no wiring changes to mains equipment.
+7. Complete the measurement worksheet, update CAD and perform fit, strength, tipping, thermal, lid-clearance and supervised safety tests before mounting hardware. Do not rely on the CAD rendering to approve fabrication or child use.
 
-`profiles/measured.json` is intentionally incomplete. A measured-fit build is
-refused until all required dimensions are entered and pass `validate_profile.py`.
-That validation checks numeric ranges, foot/vent separation, paper/port keep-outs,
-access sweep, cable bend radius, cradle and component envelopes, and the declared
-build volume. Passing it means only that the supplied numbers are internally
-consistent; it does not prove measurement accuracy, physical fit, load safety,
-thermal behavior, vibration resistance, or child safety.
-
-The display remains on its own independently supported stand. The small
-accessory interface is for cable routing or a future independently assessed
-stand-side accessory only; it is not a display bracket, VESA mount, or monitor
-support. No device is drilled, modified, or enclosed. Keep both manufacturer
-power supplies external, separate, and ventilated. Do not add mains wiring.
-
-The printer tray's low rounded ribs join each pad to its nearest side rail.
-A low return joins the rails outside the −X body edge; there is no crossbar
-at the +X paper exit. Real underside vent and service clearance remain unknown.
-Measured profiles screen the pad and rib footprints against declared vents,
-ports and access keep-outs with a 2 mm margin. The printer tray and Pi
-cradle are separate removable subassemblies. Each uses
-the same two-piece modular rail pair and four soft feet; the Pi module is not
-connected to the printer frame and must remain independently stable. This
-avoids transferring an unmeasured Pi-case load to the printer tray.
-
-## Files and exports
-
-- `assembly.scad`: part selector and exploded, visualization-only assembly.
-- `dimensions.scad`, `profiles/`, and `parts/`: editable parameter and geometry
-  sources in millimetres.
-- `drawing.scad`: parametric, dimension-annotated SVG plan view.
-- [Provisional printer and Pi plan sheet](drawings/provisional-plans.svg):
-  locally authored nominal XY diagrams, not OpenSCAD projections. The tray
-  has four pad ribs and one rear return; their nominal envelopes overlap
-  their mating features. That does not establish load capacity.
-- `validate_profile.py`: fail-closed final-fit profile and bed-envelope checks.
-- `mesh_check.py`: dependency-free STL size, volume, watertight-edge, and bed
-  envelope check for generated meshes.
-- `../bom.csv`, `../assembly.md`, `../fit-check.md`, and
-  `../measurement-worksheet.html`: printable one-page A4 landscape worksheet;
-  `../measurement-worksheet.md` gives the detailed procedure.
-- `../exports/`: generated outputs only. The build script does not make fake
-  exports if OpenSCAD is missing.
-
-## Reproducible commands
-
-From the repository root on a system with Python 3 and OpenSCAD in `PATH`:
-
-```sh
-bash scripts/build-cad.sh --profile provisional
-bash scripts/build-cad.sh --profile provisional --check-only
-```
-
-The first command exports individual provisional prototype STLs, two dimensioned
-SVG plans, and a PNG assembly preview, then checks generated STL meshes. **Do not print
-the provisional STLs.** A provisional export is useful only for reviewing
-adjustability, separation, assembly sequence, and approximate desktop layout.
-The second command checks the source/profile and reports the provisional state
-without requiring OpenSCAD.
-
-After measurement and adult/engineering review, enter the measured values in
-`profiles/measured.json`, then run:
-
-```sh
-bash scripts/build-cad.sh --profile measured
-```
-
-Missing, null, nonnumeric, nonpositive, implausible, mutually inconsistent, or
-out-of-bed parameters stop the measured build before OpenSCAD is invoked. Never
-change the profile state to measured merely to bypass this validator. Actual
-fabrication still requires the fit and safety checks in `hardware/fit-check.md`.
-
-Defaults assume a 220 × 220 × 250 mm build volume only for software envelope
-screening; enter the actual machine's usable build volume before a measured
-release. OpenSCAD and a printer are not assumed installed. The build exits with
-an explicit blocker when exports are requested without OpenSCAD.
-
-The [dedicated CAD workflow](../../.github/workflows/cad.yml) requests an
-Ubuntu OpenSCAD render for mechanical pull requests or manual dispatch. It
-starts with no prior provisional output directory, treats OpenSCAD warnings as
-errors, checks STL edge pairing/direction, exactly one edge-connected surface
-per individual part (separate closed shells or point contact fail), signed volume and XYZ bounds, then
-checks the exact default bundle (10 parts, two SVGs, PNG and status notice).
-It checks for SVG paths and decodes the 1200 × 900 preview to reject a uniform
-image; these checks do not establish assembly clearance or joint strength.
-Successful runs retain a review-only Actions artifact
-for seven days, not a release. No run or archived output is claimed here.
-
-## Print/process assumptions (not validated)
-
-Use PETG or another material selected for the actual environment only after
-checking its datasheet, printer capability, and the temperature limits of all
-nearby components. This prototype is not a safety-rated part and has no verified
-temperature limit. Avoid PLA near warm equipment unless its actual temperature
-margin is established. Use a 0.4 mm nozzle, 0.2 mm layers, 3 perimeters, and
-25–35% infill only as starting slicer assumptions, not tested settings. Orient
-rails and stops flat on the bed; print a fit coupon first. The model rounds
-exposed edges geometrically; deburr every fabricated edge and inspect for cracks
-or delamination. Use M4 fasteners and broad washers where shown, tighten only
-enough to retain the module, and keep fasteners clear of device surfaces.
-
-The cable guide spaces two soft tie-down rests from the measured bend radius;
-it cannot force a cable to keep that radius, so leave a generous, visually
-verified loop and never pull on a connector. The CAD does not model a strap
-material, fastener strength, desk stability, paper loading sweep, or actual
-component tolerances. The printer's hot
-head and moving feed remain manufacturer-designed; adult-only paper changes and
-jam clearing are required. No child use is approved.
+## Validation performed
+- CadQuery solid validity before export; STL export for all 12 part types.
+- STL watertightness, single connected component, positive volume and nominal build-volume check.
+- BRep nominal device-envelope vs printed-structure intersection check (threshold 0.1 mm³): no reported overlaps.
+- These checks do not certify complete assembly fastener clearances, structural strength, printing orientation, tolerances, printer paper/cover motion, actual fit, ventilation, thermal safety or child safety. No physical hardware was tested. The rear stabilizers reduce tipping risk by increasing the footprint; they do not establish stability. Keep device under adult supervision and obtain engineering review before fabrication/use.

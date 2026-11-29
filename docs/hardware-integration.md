@@ -6,9 +6,9 @@ No target devices were available or inspected during this delivery. All hardware
 
 ## Provisional system picture
 
-Use the existing Raspberry Pi and its existing ventilated case, the existing KNAON Y813BT printer, separate approved power supplies, the independently supported large display and the actual lab microphone. Keep all components unmodified. Connect printer to its own manufacturer supply and (once confirmed) USB data; the Pi uses its correct USB-C supply. Never power the printer from GPIO, open or enclose mains terminals, splice mains wiring, or obstruct airflow.
+Use the existing Raspberry Pi and its existing ventilated case, the existing KNAON Y813BT printer, separate approved power supplies, the 10-inch-class tablet display (independently supported until its [Revision A bracket](../hardware/cad/README.md) is validated) and the actual lab microphone. Keep all components unmodified. Connect printer to its own manufacturer supply and (once confirmed) USB data; the Pi uses its correct USB-C supply. Never power the printer from GPIO, open or enclose mains terminals, splice mains wiring, or obstruct airflow.
 
-Keep the printer's label path/exit, lid/release latch, controls, USB/power ports, underside vents and feet accessible. Keep Pi vents, SD card, ports and cable bends clear. Preserve printer cooling and service access; do not make a sealed box. Use guarded/managed wiring and strain relief only after dimensions are measured. No monitor should be loaded on a printed bracket; keep it on its existing stable stand. Do not assume VESA holes, mass, center of gravity or touch capability. No I2S/GPIO microphone pinout is assumed; use a known class-compliant USB device or exact module documentation.
+Keep the printer's label path/exit, lid/release latch, controls, USB/power ports, underside vents and feet accessible. Keep Pi vents, SD card, ports and cable bends clear. Preserve printer cooling and service access; do not make a sealed box. Use guarded/managed wiring and strain relief only after dimensions are measured. Do not load the tablet onto its provisional printed bracket until measured mount, load and stability checks pass. Do not assume VESA holes, mass, center of gravity or touch capability. No I2S/GPIO microphone pinout is assumed; use a known class-compliant USB device or exact module documentation.
 
 ## Dimension status
 
@@ -38,7 +38,7 @@ Use calipers/ruler with devices powered down and disconnected where appropriate.
 | Printer port positions, connector dimensions, cable bend radius | |
 | Pi case outer L x W x H, feet, vents, SD/USB/HDMI/power access | |
 | Pi cable connector positions and bend radii | |
-| Display model, mass, own stand footprint, cable exit, touch status | |
+| Tablet model, outer dimensions, mass, bezel and mount geometry, port positions, cable exit, touch status | |
 | Microphone model, mount/clip dimensions, connector and cable | |
 | Printer bed usable XYZ and slicer/material/orientation constraints | |
 | Room placement, cable pull/tip hazards, adult service access | |

@@ -1,11 +1,3 @@
-# CAD exports
+# Current CAD exports — Revision A
 
-Generated STL, SVG and PNG exports are intentionally absent in the initial
-workspace because OpenSCAD is not installed in the current environment. No
-OpenSCAD mesh, projected drawing or rendered assembly has been validated here.
-The [source-derived review sheet](../cad/drawings/provisional-plans.svg) is a
-separate, dimensioned schematic, not renderer output. Run
-`bash scripts/build-cad.sh --profile provisional` on a system
-with OpenSCAD and Python 3 to generate a clearly labeled prototype-only export
-set. Do not print provisional STLs. Measured exports require a complete,
-internally consistent `cad/profiles/measured.json`.
+The authoritative package lives in [hardware/cad](../cad/README.md). See [STL parts](../cad/STL/), [STEP solids](../cad/STEP/), [assembly STEP](../cad/assembly.step), [GLB](../cad/assembly.glb) and [preview](../cad/assembly_preview.png). Provisional; not approved for fabrication, loading or child use.

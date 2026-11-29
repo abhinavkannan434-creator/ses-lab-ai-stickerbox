@@ -1,18 +1,20 @@
-"item","quantity","description","source/status"
-"Printer tray frame","1","Open frame supporting measured original printer feet; provisional only until measured","3D printed prototype"
-"Adjustable printer stop","4","Slotted stop blocks; position only after access and clearance measurement","3D printed prototype"
-"Modular base rail","8","Two independent two-piece rail pairs: printer tray and removable Pi cradle; no display load support","3D printed prototype"
-"Rail splice plate","4","One splice per side-rail line; two printer and two Pi-cradle joints","3D printed prototype"
-"Anti-slip foot","8","Mount under rail ends with M4 screw; fit compatible soft pad into pocket","3D printed prototype"
-"Pi case cradle","1","Open removable cradle for existing case; no Pi board or enclosure included","3D printed prototype"
-"Cable guide","2","Open cable saddles with soft removable tie; size to measured cable bend radius","3D printed prototype"
-"Microphone holder","1","Optional separate holder; actual microphone dimensions must be measured","3D printed prototype"
-"Stand cable interface","1","Optional cable-management accessory for an independently supported display stand; not a monitor mount","3D printed prototype"
-"Fit coupon","1","Print and measure before fitting components","3D printed prototype"
-"M4 x 25 socket-head screw","24","Base-rail joints, module mounting and feet; confirm length after actual material stack-up","Not included"
-"M4 x 20 socket-head screw","4","Adjustable stops; length and washer stack to be confirmed","Not included"
-"M4 washer","28","Broad washers for printed slots and module joints","Not included"
-"M4 nut","28","Use locking method appropriate to vibration and service access; validate before use","Not included"
-"Soft anti-slip pad","8","Non-marking material confirmed for desk and thermal environment; adhesive optional","Not included"
-"Reusable soft cable ties","8","For detachable guides and cable strain relief; no sharp tails near users or cables","Not included"
-"Reusable soft strap","4","Adult-installed only; suitable temperature/material and routing to be validated","Not included"
+item,quantity,notes
+printer_base,1,Main printer frame
+pi_side_base,1,Bolted side chamber base
+seam_bridge,2,Connect both base sections
+pi_cradle,1,Open upright case cradle
+small_mic_saddle,1,Provisional adjustable mic mount
+display_tower,2,Rear frame supports
+display_arm,2,Fixed tilt supports
+display_top_clip,2,Adjustable padded bezel retention
+cable_clip,1,Rear cable routing
+printer_stop,2,Front padded stops
+support_foot,4,Fit nonslip pads
+rear_stabilizer,2,Shared tower bolts and rear support
+M4 fasteners and washers,TBD,Select length after fit and stacking verification; captive or locked where appropriate
+M3 fasteners and washers,TBD,Select length after checking feet and cable clip
+Soft retention straps and rubber pads,TBD,Measure vents and avoid glass and paper path
+KNAON Y813BT printer,1,Existing hardware
+Enclosed Raspberry Pi,1,Existing hardware
+10-inch-class touchscreen,1,Exact model unknown
+Compact mic,1,Exact model unknown

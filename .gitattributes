@@ -4,3 +4,5 @@
 *.desktop text eol=lf
 *.png binary
 *.stl -text
+*.glb binary
+*.step -text

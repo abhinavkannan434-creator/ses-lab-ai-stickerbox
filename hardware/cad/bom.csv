@@ -1,0 +1,20 @@
+item,quantity,notes
+printer_base,1,Main printer frame
+pi_side_base,1,Bolted side chamber base
+seam_bridge,2,Connect both base sections
+pi_cradle,1,Open upright case cradle
+small_mic_saddle,1,Provisional adjustable mic mount
+display_tower,2,Rear frame supports
+display_arm,2,Fixed tilt supports
+display_top_clip,2,Adjustable padded bezel retention
+cable_clip,1,Rear cable routing
+printer_stop,2,Front padded stops
+support_foot,4,Fit nonslip pads
+rear_stabilizer,2,Shared tower bolts and rear support
+M4 fasteners and washers,TBD,Select length after fit and stacking verification; captive or locked where appropriate
+M3 fasteners and washers,TBD,Select length after checking feet and cable clip
+Soft retention straps and rubber pads,TBD,Measure vents and avoid glass and paper path
+KNAON Y813BT printer,1,Existing hardware
+Enclosed Raspberry Pi,1,Existing hardware
+10-inch-class touchscreen,1,Exact model unknown
+Compact mic,1,Exact model unknown

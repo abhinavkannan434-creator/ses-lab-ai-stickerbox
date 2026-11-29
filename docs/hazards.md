@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | Hot thermal print head | Burn | Unknown / unknown | Adult-only paper/jam handling; retain manufacturer guards; no child reach | Actual unit assessment, observed use, manufacturer limits | Project lead / NOT TESTED |
 | Moving feed/roller or paper exit | Pinch/entanglement | Unknown / unknown | Keep access controlled; no altered safety mechanism; adult operation | Reach/access assessment during feed | Project lead / NOT TESTED |
-| Unstable printer/Pi/display or cable pull | Tipping, impact, device damage | Unknown / unknown | Low stable placement, existing monitor stand, measured strain relief, secure fasteners | Stability/tip/pull assessment on actual surface | Project lead / NOT TESTED |
+| Unstable printer/Pi/display or cable pull | Tipping, impact, device damage | Unknown / unknown | Low stable placement, independent display support until Revision A bracket validation, measured strain relief, secure fasteners | Stability/tip/pull assessment on actual surface | Project lead / NOT TESTED |
 | Obstructed cooling/vents | Overheating, failure | Unknown / unknown | Preserve all vents; ventilated components; monitor only per vendor-supported thresholds | Clearance and thermal observation against vendor data | Project lead / NOT TESTED |
 | Mains/power supply handling | Shock/fire | Unknown / unknown | Manufacturer-approved external supplies; no custom mains wiring or enclosure | Electrical inspection by qualified/authorized person | Authorized technician / NOT TESTED |
 | Incorrect supply/GPIO power | Damage, heat/fire | Unknown / unknown | Separate correct Pi and printer supplies; never printer via GPIO | Label/rating and connection review | Project lead / NOT TESTED |

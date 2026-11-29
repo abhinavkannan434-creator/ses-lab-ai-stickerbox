@@ -1,0 +1,147 @@
+Nominal intersections: []
+[
+  {
+    "part": "printer_base",
+    "dimensions_mm": [
+      204.0,
+      146.0,
+      8.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 155003.3,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "pi_side_base",
+    "dimensions_mm": [
+      66.0,
+      146.0,
+      8.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 52788.4,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "seam_bridge",
+    "dimensions_mm": [
+      32.0,
+      10.0,
+      4.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 1139.1,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "pi_cradle",
+    "dimensions_mm": [
+      60.0,
+      102.0,
+      62.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 32072.2,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "small_mic_saddle",
+    "dimensions_mm": [
+      32.0,
+      24.0,
+      11.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 3389.5,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "display_tower",
+    "dimensions_mm": [
+      20.0,
+      26.0,
+      108.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 29907.8,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "display_arm",
+    "dimensions_mm": [
+      30.0,
+      64.21,
+      196.19
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 26021.3,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "display_top_clip",
+    "dimensions_mm": [
+      24.0,
+      28.48,
+      24.12
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 4239.6,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "cable_clip",
+    "dimensions_mm": [
+      24.0,
+      14.0,
+      15.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 2276.3,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "printer_stop",
+    "dimensions_mm": [
+      18.0,
+      12.0,
+      15.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 1181.9,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "support_foot",
+    "dimensions_mm": [
+      16.0,
+      16.0,
+      12.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 2915.3,
+    "fits_nominal_bed_some_orientation": true
+  },
+  {
+    "part": "rear_stabilizer",
+    "dimensions_mm": [
+      20.0,
+      73.0,
+      12.0
+    ],
+    "watertight": true,
+    "components": 1,
+    "volume_mm3": 10448.0,
+    "fits_nominal_bed_some_orientation": true
+  }
+]
