@@ -20,7 +20,7 @@ The actual tests execute in Docker with `--network none`, no host hardware passt
 
 ## GitHub alternative (no local Docker)
 
-Commit the extracted `virtual-test/` directory and the workflow file (not the ZIP itself), then push to the intended branch. On GitHub, open Actions → Virtual hardware acceptance → Run workflow, choose your branch/model and run. The workflow is manual-only; GitHub requires the workflow to be present on the default branch for manual dispatch. Download the `stickerbox-virtual-results` artifact, including logs, JSON reports, screenshots and label PDFs. GitHub Actions usage/quota is subject to your account. Do not send API keys or private data to this public project.
+Commit the extracted `virtual-test/` directory and the workflow file (not the ZIP itself), then push to the intended branch. On GitHub, open Actions → Virtual hardware acceptance → Run workflow, choose your branch/model and run. The workflow supports manual dispatch and runs on changes to its own workflow file on `prototype-v2` (Tiny model). Ordinary source pushes do not trigger this larger suite. Download the `stickerbox-virtual-results` artifact, including logs, JSON reports, screenshots and label PDFs. GitHub Actions usage/quota is subject to your account. Do not send API keys or private data to this public project.
 
 ## Automated tests and expected output
 

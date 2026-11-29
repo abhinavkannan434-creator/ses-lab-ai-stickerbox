@@ -1,5 +1,9 @@
 name: Virtual hardware acceptance
 on:
+  # Run once when this workflow changes on the integration branch.
+  push:
+    branches: [prototype-v2]
+    paths: ['.github/workflows/virtual-acceptance.yml']
   workflow_dispatch:
     inputs:
       model:
@@ -17,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and execute isolated virtual acceptance
         env:
-          WHISPER_VARIANT: ${{ inputs.model }}
+          WHISPER_VARIANT: ${{ inputs.model || 'tiny' }}
         run: python3 virtual-test/run.py --model "$WHISPER_VARIANT" --output "$RUNNER_TEMP/stickerbox-virtual-results"
       - name: Upload virtual acceptance evidence
         if: always()
