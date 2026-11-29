@@ -80,6 +80,16 @@ function wave(pcm: Buffer) {
   return data;
 }
 
+// At pinned whisper.cpp 4979e04, input "-" defaults the output basename
+// to "-" too, disabling the stdout segment callback. A constant non-"-"
+// basename restores the callback. No file-output flags are supplied, so
+// neither the basename nor the audio creates a file. Keep this CLI contract
+// covered by the real synthetic-audio acceptance suite.
+export function whisperArguments(model: string, locale: Locale): string[] {
+  return ["-m", model, "-l", locale, "-t", "2", "-ng", "-np", "-nt",
+    "-f", "-", "-of", "unused-memory-only"];
+}
+
 export const localSpeech: SpeechProvider = {
   ready: () => Boolean(configuration()),
   async recognize(audio, format, locale, signal) {
@@ -96,9 +106,7 @@ export const localSpeech: SpeechProvider = {
     let result: Buffer | undefined;
     try {
       wav = wave(pcm);
-      result = await runStage(config.whisper, [
-        "-m", config.model, "-l", locale, "-t", "2", "-np", "-nt", "-f", "-",
-      ], wav, 2048, signal);
+      result = await runStage(config.whisper, whisperArguments(config.model, locale), wav, 2048, signal);
       return result.toString("utf8").trim();
     } finally { pcm.fill(0); wav?.fill(0); result?.fill(0); }
   },

@@ -1,0 +1,7 @@
+# Real ASR acceptance failure and corrective change
+
+Run [46323421361](https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox/actions/runs/46323421361), revision 6b1cdcc, provisioned and compiled multilingual Tiny. Lint, typecheck, build, 94 unit tests (1 skipped), 12 browser regressions, synthetic audio, typed API/browser and Linux file-only virtual printing passed. English and German API/browser ASR returned 422 asr_failed; the dependent PDF validation also failed for missing voice PDFs.
+
+Source-level diagnosis: the [pinned upstream CLI](https://github.com/ggml-org/whisper.cpp/blob/4979e04f5dcaccb36057e059bbaed8a2f5288315/examples/cli/cli.cpp) constructs fout_factory with the input filename as the default output basename. For input "-", is_stdout becomes true and print_segment_callback is null. With no explicit file output flags, no transcription is emitted on stdout. runStage rejects empty output. The CLI has stdin audio support in examples/common-whisper.cpp.
+
+Corrective change: supply a fixed non-dash output basename with no file-output options, use CPU explicitly, and retain the bounded stdin/stdout pipeline and buffer wiping. Added a CLI-argument regression. No privacy or reviewed intent filters changed. This diagnosis is supported by source inspection but the correction remains unverified until real English/German API/browser acceptance passes. No raw speech logging or temporary recording files added.

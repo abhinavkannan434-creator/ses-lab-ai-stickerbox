@@ -3,7 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import { speechApi } from "../src/speech/api";
 import { ASR_TIMEOUT_MS, MAX_AUDIO_BYTES } from "../src/speech/limits";
-import { localSpeech, runStage, type SpeechProvider } from "../src/speech/local";
+import { localSpeech, runStage, whisperArguments, type SpeechProvider } from "../src/speech/local";
 
 const request = (body: BodyInit = "audio", extra: Record<string, string> = {}, signal?: AbortSignal) =>
   new Request("http://localhost/api/asr", { method: "POST", body, duplex: "half", signal, headers: {
@@ -96,6 +96,17 @@ describe("bounded local transcription", () => {
     const pending = runStage(process.execPath, ["-e", "setInterval(()=>{},1000)"], Buffer.alloc(0), 4, controller.signal);
     controller.abort();
     await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("keeps stdin input and the pinned CLI stdout segment callback enabled without file output", () => {
+    for (const locale of ["en", "de"] as const) {
+      const args = whisperArguments("/verified/model.bin", locale);
+      expect(args.slice(args.indexOf("-f"), args.indexOf("-f") + 2)).toEqual(["-f", "-"]);
+      expect(args[args.indexOf("-of") + 1]).toBe("unused-memory-only");
+      expect(args[args.indexOf("-l") + 1]).toBe(locale);
+      expect(args).not.toContain("-otxt");
+      expect(args).not.toContain("-oj");
+    }
   });
 
   // Explicit local-only smoke test; supply a synthetic WebM/Opus recording of “a cat”.

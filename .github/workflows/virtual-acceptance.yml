@@ -1,6 +1,6 @@
 name: Virtual hardware acceptance
 on:
-  # Run once when this workflow changes on the integration branch.
+  # Re-run on this integration workflow change (Whisper stdout fix).
   push:
     branches: [prototype-v2]
     paths: ['.github/workflows/virtual-acceptance.yml']
