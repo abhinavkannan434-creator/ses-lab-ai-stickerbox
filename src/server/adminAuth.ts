@@ -23,7 +23,7 @@ function credential(): string | undefined {
 }
 
 export function createAdminRoutes(readRecord = credential, now = Date.now, onSessionEnd = () => {}) {
-  const router = new Hono<{ Variables: { adultAuthorized: boolean } }>();
+  const router = new Hono<{ Variables: { adultAuthorized: boolean; adultSessionValid: () => boolean } }>();
   let session: { token: string; expires: number; record: string } | undefined;
   let failures = 0, retryAt = 0, verifying = false;
   let expiry: NodeJS.Timeout | undefined;
@@ -41,7 +41,19 @@ export function createAdminRoutes(readRecord = credential, now = Date.now, onSes
     if (session && (session.expires <= now() || readRecord() !== session.record)) endSession();
     if (!session ||
         getCookie(c, COOKIE) !== session.token) return c.json({ error: "adult_session_required" }, 401);
+    const accepted = session;
+    // Capture the exact authorized session, not a mutable boolean. Long-running
+    // printer operations must recheck it immediately before physical dispatch.
+    const valid = () => {
+      if (session !== accepted) return false;
+      if (accepted.expires <= now() || readRecord() !== accepted.record) {
+        endSession();
+        return false;
+      }
+      return true;
+    };
     c.set("adultAuthorized", true);
+    c.set("adultSessionValid", valid);
     await next();
   });
   router.post("/login", async (c) => {

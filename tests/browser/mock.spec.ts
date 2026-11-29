@@ -1,5 +1,28 @@
 import { expect, test } from "@playwright/test";
 
+test("adult recovery inspects an existing queue job without sending another print", async ({page}) => {
+  const id = "aa000000-0000-4000-8000-000000000001";
+  const calls: string[] = [];
+  await page.route("**/api/admin/**", async route => {
+    const req = route.request(), path = new URL(req.url()).pathname;
+    calls.push(`${req.method()} ${path}`);
+    const json = path.endsWith("/session") ? {authorized:true} :
+      path.endsWith("/diagnostics") ? {platform:"linux",architecture:"arm64",printer:"test",asr:"test",cloud:"Disabled",history:"Off"} :
+      path.endsWith("/history") ? {enabled:false,retentionMinutes:5,items:[]} :
+      path.endsWith("/pending") ? {pending:{jobId:id,state:"queue_completed"}} :
+      path.endsWith("/status") ? {state:"queue_completed",physicalOutputConfirmed:false,cupsId:17} : null;
+    await route.fulfill({status:json ? 200 : 403,contentType:"application/json",body:JSON.stringify(json)});
+  });
+  await page.goto("/adult.html");
+  await expect(page.locator("#resume-printer")).toBeVisible();
+  await page.locator("#resume-printer").click();
+  await expect(page.locator("#print-message")).toContainText("not confirmed");
+  await expect(page.locator("#confirm-label")).toBeVisible();
+  await expect(page.locator("#preview")).toBeHidden();
+  await expect(page.locator("#submit-label")).toBeHidden();
+  expect(calls.every(call=>call.startsWith("GET "))).toBe(true);
+});
+
 test("type an approved idea, inspect preview and manually simulate one print", async ({ page, baseURL }, info) => {
   const offsite: string[] = [];
   await page.route("**/*", (route) => {

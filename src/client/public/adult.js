@@ -19,6 +19,10 @@ const galleryToggle = document.querySelector("#gallery-toggle");
 const galleryClear = document.querySelector("#gallery-clear");
 const galleryItems = document.querySelector("#gallery-items");
 let report, galleryEnabled = false;
+let recoveryJob, recoveryMode = false;
+const recoveryState = document.querySelector("#recovery-state");
+const resumePrinter = document.querySelector("#resume-printer");
+const previewButton = document.querySelector("#preview");
 function show(authorized, message) {
   login.hidden = authorized;
   logout.hidden = !authorized;
@@ -28,6 +32,9 @@ function show(authorized, message) {
   if (!authorized) {
     resetPreview();
     report = undefined;
+    recoveryJob = undefined;
+    resumePrinter.hidden = true;
+    recoveryState.textContent = "";
     saveDiagnostics.disabled = galleryToggle.disabled = true;
     diagnostics.replaceChildren();
     galleryItems.replaceChildren();
@@ -41,7 +48,7 @@ async function refresh() {
   try {
     const r = await fetch("/api/admin/session", { cache: "no-store" });
     show(r.ok, r.ok ? "Adult session active." : "Locked / Gesperrt");
-    if (r.ok) await Promise.all([readDiagnostics(), galleryAction()]);
+    if (r.ok) await Promise.all([readDiagnostics(), galleryAction(), readPending()]);
   } catch {
     show(false, "Cannot reach local service.");
   }
@@ -71,6 +78,7 @@ async function printerAction(action) {
   const buttons = printer.querySelectorAll("button");
   buttons.forEach(b => { b.disabled = true; });
   try {
+    if (recoveryMode && (action === "preview" || action === "submit")) return;
     const read = action === "preview" || action === "status";
     const body = action === "submit" ? { ...approval, confirm: true } :
       action === "confirm-output" ? { confirm: true } : {};
@@ -103,6 +111,10 @@ async function printerAction(action) {
       const queueId = Number.isSafeInteger(data.cupsId) ? `CUPS job ${data.cupsId} · ` : "";
       printMessage.textContent = `${queueId}${data.state}. Physical output ${data.physicalOutputConfirmed ? "confirmed by operator" : "not confirmed"}.`;
       confirmLabel.hidden = data.state !== "queue_completed";
+      if (data.state === "unknown" || data.state === "reserved") {
+        printMessage.textContent += " Do not retry. Ask an adult to inspect the printer queue and commissioning ledger.";
+      }
+      void readPending();
     }
   } catch {
     printMessage.textContent = "Could not verify printer response. Check queue; do not resubmit.";
@@ -129,6 +141,34 @@ async function adminRequest(path, method = "GET") {
   if (!response.ok) throw new Error("Request unavailable");
   return response.json();
 }
+async function readPending() {
+  recoveryJob = undefined;
+  resumePrinter.hidden = true;
+  try {
+    const {pending} = await adminRequest("printer/pending");
+    if (adultTools.hidden) return;
+    if (!pending) { recoveryState.textContent = "No unresolved printer job."; return; }
+    if (typeof pending.jobId !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(pending.jobId)) throw new Error();
+    const states = ["reserved","submitted","processing","held","stopped","queue_completed","unknown"];
+    if (!states.includes(pending.state)) throw new Error();
+    recoveryJob = pending.jobId;
+    recoveryState.textContent = `Existing job: ${pending.state}. Physical output not confirmed. Inspect; do not reprint.`;
+    resumePrinter.hidden = false;
+  } catch {
+    if (!adultTools.hidden) recoveryState.textContent = "Queue recovery unavailable. Check commissioning or the local printer ledger before retrying.";
+  }
+}
+document.querySelector("#check-pending").addEventListener("click", readPending);
+resumePrinter.addEventListener("click", async () => {
+  if (!recoveryJob || adultTools.hidden) return;
+  jobId = recoveryJob;
+  recoveryMode = true;
+  history.replaceState(null, "", "#" + jobId);
+  printer.hidden = false;
+  previewButton.hidden = true;
+  await printerAction("status");
+  printer.scrollIntoView();
+});
 async function readDiagnostics() {
   report = undefined;
   saveDiagnostics.disabled = true;
@@ -166,6 +206,8 @@ async function galleryAction(action = "") {
     if (action.endsWith("/reprint")) {
       if (!/^[0-9a-f-]{36}$/.test(data.id)) throw new Error("Invalid job");
       jobId = data.id;
+      recoveryMode = false;
+      previewButton.hidden = false;
       history.replaceState(null, "", "#" + jobId);
       printer.hidden = false;
       await printerAction("preview");

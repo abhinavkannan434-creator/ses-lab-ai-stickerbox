@@ -35,7 +35,8 @@ export class PrintService {
       widthMm:c.widthMm,heightMm:c.heightMm,dpi:c.dpi,rasterHash:hash,confirmationToken:token,
       previewUrl:`data:image/png;base64,${image.toString("base64")}` };
   }
-  async submit(id: string, lookup: ApprovalLookup, body: Record<string,unknown>) {
+  async submit(id: string, lookup: ApprovalLookup, body: Record<string,unknown>, authorized: () => boolean = () => true) {
+    if (!authorized()) throw new PrintFault("adult_session_required",403);
     const p = this.previews.get(id);
     if (!p || p.expires <= Date.now() || body.confirm !== true || body.rasterHash !== p.hash || body.confirmationToken !== p.token)
       throw new PrintFault("preview_confirmation_required",409);
@@ -49,6 +50,7 @@ export class PrintService {
     // Re-check all mutable authorities after asynchronous preflight, immediately before reservation/dispatch.
     if (sha256(this.source(id,lookup)) !== sourceHash || sha256(JSON.stringify(this.d.config())) !== settings ||
         this.previews.get(id) !== p || p.expires <= Date.now()) throw new PrintFault("preview_changed",409);
+    if (!authorized()) throw new PrintFault("adult_session_required",403);
     const t = ledger.reserve(id,c.queue,hash,this.d.cap(c));
     this.previews.delete(id);
     let cupsId: number;
@@ -65,7 +67,7 @@ export class PrintService {
     return {ledger,t};
   }
   pending() {
-    const t = this.d.ledger().pending();
+    const t = this.d.ledger().recovery();
     return {pending:t ? describe(t) : null};
   }
   async status(id: string) {
@@ -82,9 +84,11 @@ export class PrintService {
     await this.d.cups.cancel(t);
     return this.status(id);
   }
-  async confirmOutput(id: string, body: Record<string,unknown>) {
+  async confirmOutput(id: string, body: Record<string,unknown>, authorized: () => boolean = () => true) {
+    if (!authorized()) throw new PrintFault("adult_session_required",403);
     if (body.confirm !== true) throw new PrintFault("confirmation_required",400);
     await this.status(id);
+    if (!authorized()) throw new PrintFault("adult_session_required",403);
     const {ledger,t} = this.ticket(id);
     if (t.state !== "queue_completed") throw new PrintFault("queue_not_completed",409);
     return describe(ledger.update(t,"physical_confirmed"));
