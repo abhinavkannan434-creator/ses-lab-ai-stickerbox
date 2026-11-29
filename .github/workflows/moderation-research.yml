@@ -1,0 +1,38 @@
+name: Moderation research smoke
+on:
+  push:
+    branches: [prototype-v2]
+    paths: ['.github/workflows/moderation-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benign-inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned safetensors weights and check integrity
+        run: |
+          mkdir -p "$RUNNER_TEMP/moderation-weights" "$RUNNER_TEMP/moderation-results"
+          curl --fail --location --retry 2 --max-time 300 --proto '=https' \
+            https://huggingface.co/Falconsai/nsfw_image_detection/resolve/00184bf26c51ad2c11a816aa4b1c4e1989d63603/model.safetensors \
+            --output "$RUNNER_TEMP/moderation-weights/model.safetensors"
+          echo "97b2ce64ec146884b37f98ee7944ca4891aa72f6827dc0cb10684a1cbecd5830  $RUNNER_TEMP/moderation-weights/model.safetensors" | sha256sum --check
+      - name: Build isolated CPU research image
+        run: docker build -f research/moderation/Dockerfile -t stickerbox-moderation-research .
+      - name: Run actual model inference without network
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --memory 4g --cpus 2 --cap-drop ALL --security-opt no-new-privileges \
+            --mount "type=bind,source=$RUNNER_TEMP/moderation-weights,target=/weights,readonly" \
+            --mount "type=bind,source=$RUNNER_TEMP/moderation-results,target=/results" \
+            stickerbox-moderation-research
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moderation-research-results
+          path: ${{ runner.temp }}/moderation-results/
+          if-no-files-found: warn
+          retention-days: 7
