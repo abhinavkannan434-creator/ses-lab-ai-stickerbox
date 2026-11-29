@@ -1,0 +1,5 @@
+# Quarantined image processing — research component
+
+Added bounded PNG and JPEG structural inspection, local FFmpeg pipe decoding with pixel/byte/time/concurrency limits, white alpha compositing, aspect-ratio-preserving grayscale normalization and reuse of the existing monochrome rasterizer. No network, disk writes, public image endpoint, or approval is involved. The offline reviewed-master path retains its existing digest check. The new function returns a quarantined raster, not authorization; do not connect it to preview, gallery or printing until a separately validated independent output gate approves both source and final transformed image and binds that approval to the job and bytes.
+
+The decoder relies on the existing FFmpeg runtime. Its structural checks are not a complete format/security validator; native decoder hardening, malformed-input tests and platform execution are still required. FFmpeg-based regression is skipped when the executable is absent; the virtual Docker suite has FFmpeg. No independent moderation model, live provider, or physical printer has been validated by this change.

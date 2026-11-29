@@ -31,7 +31,6 @@ export function geometry(s: Label) {
   return { width, height, side };
 }
 export function renderLabel(bytes: Buffer, s: Label) {
-  const { width, height, side } = geometry(s);
   if (bytes.length > 8192) throw new Error("not_reviewed");
   const hash = sha256(bytes);
   if (!masters[hash]) throw new Error("not_reviewed");
@@ -39,6 +38,14 @@ export function renderLabel(bytes: Buffer, s: Label) {
   if (statSync(file).size > 20000) throw new Error("invalid_master");
   const master = gunzipSync(readFileSync(file), { maxOutputLength: 640 * 640 });
   if (master.length !== 640 * 640 || sha256(master) !== masters[hash]) throw new Error("invalid_master");
+  return renderGrayMaster(master,s);
+}
+
+// Low-level rasterizer only; callers MUST establish approval before any release.
+// This also permits isolated research on synthetic and quarantined images.
+export function renderGrayMaster(master: Buffer, s: Label) {
+  const { width, height, side } = geometry(s);
+  if (master.length !== 640 * 640) throw new Error("invalid_master");
   const stride = Math.ceil(width / 8), bits = Buffer.alloc(stride * height, 255);
   const left = Math.floor((width - side) / 2), top = Math.floor((height - side) / 2);
   const bayer = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
