@@ -1,4 +1,6 @@
-# SES-Lab AI Sticker Box
+# SES-Lab AI Sticker Box — commissioning archive
+
+> Historical engineering branch. For the current portfolio, interactive demo, CAD and verification results, see [prototype-v2](https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox/tree/prototype-v2). The notes below describe this earlier development stage.
 
 > **Development handoff, not a child-use release.** The app pins pnpm and provides build, test and offline smoke commands, but this checkout lacks a generated `pnpm-lock.yaml`. CI and the installer deliberately reject an unlocked build. No end-to-end test, target hardware, live provider or child-safety approval is implied by the presence of code. Keep prototypes adult-supervised and offline.
 
@@ -31,7 +33,7 @@ On an **approved development machine**, use `corepack pnpm install --lockfile-on
 
 ## First prepare and preflight
 
-From an authorized personal/university development checkout, inspect the files and current branch yourself. Do not copy employer data or use an employer system for university credentials or live provider calls. The maintainer's intended public academic repository is [ses-lab-ai-stickerbox](https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox). See [the publication checks](./AGENTS.md#14-release-deliverables-and-execution-prompt) before transfer; this handoff is not a published release.
+From an authorized personal/university development checkout, inspect the files and current branch yourself. Do not copy employer data or use an employer system for university credentials or live provider calls. The maintainer's intended public academic repository is [ses-lab-ai-stickerbox](https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox). See [the commissioning requirements](docs/commissioning.md), [child-safety requirements](docs/child-safety.md) and [privacy requirements](docs/privacy.md) before deployment; this is not a validated production release.
 
 ```bash
 cd ai-stickerbox
