@@ -16,7 +16,7 @@ On an **approved development machine**, use the existing committed lockfile with
 
 ## First prepare and preflight
 
-From an authorized personal/university development checkout, inspect the files and current branch yourself. Do not copy employer data or use an employer system for university credentials or live provider calls. The maintainer's intended public academic repository is [ses-lab-ai-stickerbox](https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox). See [the publication checks](./AGENTS.md#14-release-deliverables-and-execution-prompt) before transfer; this handoff is not a published release.
+From an authorized personal/university development checkout, inspect the files and current branch yourself. Do not copy employer data or use an employer system for university credentials or live provider calls. The maintainer's intended public academic repository is [ses-lab-ai-stickerbox](https://github.com/abhinavkannan434-creator/ses-lab-ai-stickerbox). See [the commissioning requirements](docs/commissioning.md), [the child-safety requirements](docs/child-safety.md) and [the privacy requirements](docs/privacy.md) before deployment; this is not a validated production release.
 
 ```bash
 cd ses-lab-ai-stickerbox
